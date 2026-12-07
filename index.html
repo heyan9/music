@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>何岩音乐册</title>
+<style>
+:root{--b:#0066ff;--bh:#0052cc;--t:#121212;--g:#8590a6;--l:#ebeef5;--s:#f6f8fb}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--t);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:110px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 28px;border-bottom:1px solid var(--l);position:sticky;top:0;background:#fff;z-index:5}
+h1{font-size:20px;margin:0 auto 0 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:7px 16px;background:var(--b);color:#fff}
+button:hover{background:var(--bh)}
+button.o{background:#fff;color:var(--b);border:1px solid var(--b)}
+button.o:hover{background:#f0f6ff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px;padding:28px}
+.c{cursor:pointer;position:relative}
+.cv{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font-size:52px;font-weight:600;border:2px solid transparent}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c.on .cv{border-color:var(--b)}
+.c.on .cv::after{content:"播放中";position:absolute;left:8px;bottom:8px;background:var(--b);font-size:12px;padding:0 8px;border-radius:4px}
+.n{margin-top:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a{color:var(--g);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border-radius:50%;background:rgba(0,0,0,.55);display:none}
+.c:hover .x{display:block}
+.pend::before{content:"未同步";position:absolute;top:8px;left:8px;z-index:2;background:#fff;color:var(--g);font-size:11px;padding:0 6px;border-radius:4px}
+#empty{text-align:center;color:var(--g);padding:90px 20px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding:12px 28px;display:flex;align-items:center;gap:16px}
+#np{width:200px;min-width:0}
+#np b,#np span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np span{color:var(--g);font-size:13px}
+#pr{flex:1;accent-color:var(--b)}
+#tm{color:var(--g);font-size:13px;width:92px;text-align:right}
+#toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:8px 18px;border-radius:6px;display:none;z-index:9;max-width:90vw}
+dialog{border:0;border-radius:10px;padding:24px;width:min(440px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+label{display:block;margin-top:12px;font-size:13px;color:var(--g)}
+input[type=text],input[type=password]{width:100%;padding:8px 10px;border:1px solid #d3d9e3;border-radius:6px;font:inherit}
+.tip{font-size:12px;color:var(--g);margin-top:14px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+@media(max-width:640px){#np{display:none}header{padding:14px}#grid{padding:16px;gap:14px}#bar{padding:10px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>何岩音乐册</h1>
+  <button id="up">上传音乐</button>
+  <button class="o" id="sync">同步</button>
+  <input id="file" type="file" accept="audio/*,.mp3,.wav,.wma,.flac,.m4a,.ogg" multiple hidden>
+</header>
+<main><div id="grid"></div><div id="empty">还没有歌曲。点击“上传音乐”，选择 MP3、WAV 等文件。</div></main>
+<div id="bar">
+  <button id="pv" class="o" title="上一首">上一首</button>
+  <button id="pl" style="min-width:76px">播放</button>
+  <button id="nx" class="o" title="下一首">下一首</button>
+  <div id="np"><b>未播放</b><span>空格键 播放/暂停</span></div>
+  <input id="pr" type="range" min="0" max="1000" value="0">
+  <div id="tm">0:00 / 0:00</div>
+  <button id="pip" class="o" title="悬浮小窗，始终显示在最上层">悬浮小窗</button>
+</div>
+<div id="toast"></div>
+
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ====== 部署前只改这里（不需要 Token） ====== */
+const CONFIG={
+  owner:'',            // GitHub 用户名
+  repo:'',             // 公开仓库名
+  branch:'main',
+  api:''               // Cloudflare Worker 地址，见 worker.js
+};
+const cfg=CONFIG;
+const dels=()=>{try{return JSON.parse(localStorage.dels||'[]')}catch(e){return[]}};
+
+/* ---------- 本地存储（IndexedDB） ---------- */
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('musicalbum',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction('s',m);const q=f(t.objectStore('s'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+const dbPut=s=>tx('readwrite',o=>o.put(s)),dbDel=id=>tx('readwrite',o=>o.delete(id)),dbAll=()=>tx('readonly',o=>o.getAll());
+
+let list=[],cur=-1;
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);if(ms)toast.h=setTimeout(()=>t.style.display='none',ms)}
+
+/* ---------- 界面 ---------- */
+function render(){
+  $('#empty').style.display=list.length?'none':'block';
+  $('#grid').innerHTML=list.map((s,i)=>{
+    const h=210+(s.title.length*17)%30;
+    return `<div class="c${i===cur?' on':''}${s.path?'':' pend'}" data-i="${i}">
+      <div class="cv" style="background:linear-gradient(135deg,hsl(${h},85%,60%),hsl(${h+20},80%,42%))">${esc([...s.title][0]||'♪')}${s.cover?`<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
+      <button class="x" data-d="${i}" title="删除">×</button>
+      <div class="n">${esc(s.title)}</div><div class="a">${esc(s.artist||'未知歌手')}</div></div>`}).join('');
+}
+$('#grid').onclick=e=>{
+  const d=e.target.closest('[data-d]');
+  if(d){removeSong(+d.dataset.d);return}
+  const c=e.target.closest('.c');if(c)play(+c.dataset.i);
+};
+async function removeSong(i){
+  const s=list[i];if(!confirm('从何岩音乐册删除“'+s.title+'”？'))return;
+  await dbDel(s.id);localStorage.dels=JSON.stringify([...dels(),s.id]);
+  if(i===cur){au.pause();cur=-1}else if(i<cur)cur--;
+  list.splice(i,1);render();
+}
+
+/* ---------- 上传 + 自动找封面 ---------- */
+$('#up').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  for(const f of e.target.files){
+    const base=f.name.replace(/\.[^.]+$/,'').trim();
+    const m=base.split(/\s+-\s+/);
+    const ext=(f.name.match(/\.([^.]+)$/)||[,'mp3'])[1].toLowerCase();
+    const s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      title:(m.length>1?m.slice(1).join(' - '):base),artist:(m.length>1?m[0]:''),cover:'',ext,path:'',blob:f};
+    await dbPut(s);list.push(s);render();
+    findCover(s.title,s.artist).then(async u=>{if(u){s.cover=u;await dbPut(s);render()}});
+  }
+  e.target.value='';toast('已添加，正在自动查找封面…');
+};
+async function findCover(title,artist){
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),7000);
+    const q=encodeURIComponent((artist+' '+title).trim());
+    const r=await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=1&country=cn&term=${q}`,{signal:c.signal});
+    const x=(await r.json()).results[0];
+    return x?x.artworkUrl100.replace('100x100','600x600'):'';
+  }catch(e){return''}
+}
+
+/* ---------- 多节点测速 ---------- */
+const nodes=[
+  (c,p)=>`https://cdn.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`,
+  (c,p)=>`https://fastly.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`,
+  (c,p)=>`https://gcore.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`,
+  (c,p)=>`https://testingcf.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`,
+  (c,p)=>`https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${p}`
+];
+let node=null;
+async function pick(p){
+  if(node&&Date.now()-node.t<6e5)return node.i;
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),6000);
+  try{
+    const i=await Promise.any(nodes.map(async(f,i)=>{
+      const r=await fetch(f(cfg,p),{headers:{Range:'bytes=0-0'},cache:'no-store',signal:ctl.signal});
+      if(!r.ok)throw 0;return i}));
+    ctl.abort();node={i,t:Date.now()};return i;
+  }catch(e){return 0}
+}
+
+/* ---------- 播放 ---------- */
+const au=new Audio();au.preload='auto';
+let tries=0,objUrl='';
+async function srcOf(s){
+  if(objUrl){URL.revokeObjectURL(objUrl);objUrl=''}
+  if(s.blob){objUrl=URL.createObjectURL(s.blob);return objUrl}
+  if(!s.path||!cfg.owner)throw new Error('云端地址未配置');
+  const i=await pick(s.path);return nodes[(i+tries)%nodes.length](cfg,s.path);
+}
+async function play(i){
+  if(!list.length)return;
+  i=(i+list.length)%list.length;cur=i;tries=0;const s=list[i];
+  try{au.src=await srcOf(s);await au.play()}catch(e){if(e.message&&e.name!=='NotAllowedError')toast(e.message)}
+  $('#np').innerHTML=`<b>${esc(s.title)}</b><span>${esc(s.artist||'未知歌手')}</span>`;
+  render();meta(s);
+}
+au.onerror=async()=>{
+  const s=list[cur];if(!s||s.blob){if(s)toast('这个格式浏览器无法播放，建议转成 MP3');return}
+  if(++tries<nodes.length){au.src=await srcOf(s);au.play().catch(()=>{})}else toast('所有节点都加载失败')
+};
+au.onended=()=>play(cur+1);            // 歌单循环
+au.onplay=au.onpause=()=>{$('#pl').textContent=au.paused?'播放':'暂停'};
+const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+au.ontimeupdate=()=>{if(!seeking&&au.duration)$('#pr').value=au.currentTime/au.duration*1000;$('#tm').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)};
+let seeking=false;
+$('#pr').oninput=e=>{seeking=true;if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+$('#pr').onchange=()=>seeking=false;
+function toggle(){if(cur<0)play(0);else au.paused?au.play():au.pause()}
+$('#pl').onclick=toggle;$('#nx').onclick=()=>play(cur+1);$('#pv').onclick=()=>play(cur-1);
+
+/* 空格键：页面在前台时 */
+addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)||e.code==='Space'&&document.activeElement.type==='range'){
+    e.preventDefault();if(!e.repeat)toggle()}
+});
+/* 键盘媒体键 / 系统控制：页面在后台也有效，不影响 PPT */
+function meta(s){
+  if(!('mediaSession' in navigator))return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',album:'何岩音乐册',artwork:s.cover?[{src:s.cover,sizes:'512x512'}]:[]});
+}
+if('mediaSession' in navigator){
+  const m=navigator.mediaSession;
+  m.setActionHandler('play',()=>toggle());m.setActionHandler('pause',()=>au.pause());
+  m.setActionHandler('nexttrack',()=>play(cur+1));m.setActionHandler('previoustrack',()=>play(cur-1));
+}
+
+/* ---------- 同步（经 Worker 代传，浏览器里没有 Token） ---------- */
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+const utf8=s=>btoa(unescape(encodeURIComponent(s)));
+const send=async(path,content,message)=>{
+  const r=await fetch(cfg.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,content,message})});
+  if(!r.ok)throw new Error('上传失败（'+r.status+'）。单个文件建议小于 50MB');
+};
+async function readRemote(fresh){
+  if(fresh){try{
+    const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/library.json?ref=${cfg.branch}`,{headers:{Accept:'application/vnd.github.raw+json'}});
+    if(r.ok)return JSON.parse(await r.text());if(r.status===404)return[];
+  }catch(e){}}
+  try{
+    const i=await pick('library.json');
+    const r=await fetch(nodes[i](cfg,'library.json'),{cache:'no-store'});
+    if(r.ok)return await r.json();if(r.status===404)return[];
+  }catch(e){}
+  return null;
+}
+async function pull(){
+  const remote=await readRemote(false);if(!remote)return;
+  const gone=new Set(dels());let add=0;
+  for(const s of remote)if(!gone.has(s.id)&&!list.find(x=>x.id===s.id)){await dbPut(s);list.push(s);add++}
+  if(add){list.sort((a,b)=>a.id<b.id?-1:1);render()}
+}
+$('#sync').onclick=async()=>{
+  if(!cfg.owner||!cfg.repo||!cfg.api){toast('还没配置：请先填写文件顶部的 CONFIG',5000);return}
+  try{
+    toast('读取云端歌单…',0);
+    const remote=await readRemote(true);if(!remote)throw new Error('读取云端歌单失败，请稍后重试');
+    const gone=new Set(dels());
+    const pending=list.filter(s=>s.blob&&!s.path);let n=0;
+    for(const s of pending){
+      toast(`上传 ${++n}/${pending.length}：${s.title}`,0);
+      const path=`music/${s.id}.${s.ext}`;
+      await send(path,await b64(s.blob),'add '+s.title);
+      s.path=path;await dbPut(s);
+    }
+    const map=new Map();
+    remote.forEach(s=>{if(!gone.has(s.id))map.set(s.id,s)});
+    for(const s of list)if(s.path)map.set(s.id,s);
+    for(const s of map.values())if(!list.find(x=>x.id===s.id)){await dbPut(s);list.push(s)}
+    const out=[...map.values()].map(({id,title,artist,cover,ext,path})=>({id,title,artist,cover,ext,path}));
+    toast('写入歌单…',0);
+    await send('library.json',utf8(JSON.stringify(out,null,1)),'update library');
+    localStorage.dels='[]';render();
+    toast(`同步完成，共 ${out.length} 首`,4000);
+  }catch(e){toast(e.message||'同步失败',6000)}
+};
+
+/* ---------- 悬浮小窗：始终在最上层，PPT 放映时点一下即可暂停 ---------- */
+$('#pip').onclick=async()=>{
+  if(!window.documentPictureInPicture){toast('请使用最新版 Chrome 或 Edge 打开',4000);return}
+  const w=await documentPictureInPicture.requestWindow({width:300,height:110});
+  w.document.head.insertAdjacentHTML('beforeend','<style>body{margin:0;font:14px -apple-system,"Microsoft YaHei",sans-serif;display:flex;align-items:center;gap:12px;padding:14px;background:#fff}button{border:0;border-radius:6px;background:#0066ff;color:#fff;padding:14px 24px;font-size:17px;cursor:pointer}div{min-width:0;flex:1}b,span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}span{color:#8590a6;font-size:12px}</style>');
+  w.document.body.innerHTML='<button id="t"></button><div><b id="a"></b><span id="b"></span></div>';
+  const g=i=>w.document.getElementById(i);
+  const up=()=>{const s=list[cur];g('t').textContent=au.paused?'播放':'暂停';g('a').textContent=s?s.title:'未播放';g('b').textContent=s?(s.artist||''):''};
+  g('t').onclick=toggle;
+  w.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle()}});
+  ['play','pause','loadstart'].forEach(k=>au.addEventListener(k,up));
+  w.addEventListener('pagehide',()=>['play','pause','loadstart'].forEach(k=>au.removeEventListener(k,up)));
+  up();
+};
+
+/* ---------- 启动 ---------- */
+(async()=>{list=await dbAll();list.sort((a,b)=>a.id<b.id?-1:1);render();if(cfg.owner&&cfg.repo)pull()})();
+</script>
+</body>
+</html>
