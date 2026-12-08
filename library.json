@@ -1,0 +1,23 @@
+{
+ "albums": [
+  {
+   "id": "amxd0mph3q57",
+   "k": "a",
+   "name": "20261208中层干部会",
+   "t": 1796632546935
+  }
+ ],
+ "songs": [
+  {
+   "id": "smxd0mvwgkd0",
+   "k": "s",
+   "album": "amxd0mph3q57",
+   "title": "常用bgm2",
+   "artist": "",
+   "cover": "",
+   "ext": "mp3",
+   "path": "music/smxd0mvwgkd0.mp3",
+   "t": 1796632555264
+  }
+ ]
+}
