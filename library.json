@@ -28,7 +28,17 @@
    "t": 1796700976815
   }
  ],
- "images": [],
+ "images": [
+  {
+   "id": "imxe5dlehjrd",
+   "k": "i",
+   "gal": "gmxe5deb36i1",
+   "name": "12月3日",
+   "ext": "png",
+   "path": "show/imxe5dlehjrd.png",
+   "t": 1796700986009
+  }
+ ],
  "show": {
   "ppt": null
  }
