@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>何岩音乐册</title>
+<title>会议助手（by 何岩）</title>
 <style>
 :root{--b:#0066ff;--bh:#0052cc;--t:#121212;--g:#8590a6;--l:#ebeef5}
 *{box-sizing:border-box}
@@ -59,9 +59,6 @@ input[type=text]{width:100%;padding:8px 10px;border:1px solid #d3d9e3;border-rad
 #pure{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #pure[hidden]{display:none}
 #pimg{width:100%;height:100%;object-fit:contain}
-#pw[hidden]{display:none}
-#pw{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-#pw [style*="z-index: 100"]{display:none!important}
 button.red{background:#e5252a;color:#fff;font-weight:600;border:0}
 button.red:hover{background:#c81e22}
 #wl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,20,.94);color:#fff;padding:20px 24px;border-radius:10px;max-width:80vw;max-height:70vh;overflow:auto;z-index:210;min-width:300px}
@@ -69,6 +66,7 @@ button.red:hover{background:#c81e22}
 #wl h3{margin:0 0 10px;font-size:16px}
 #wl button{display:block;width:100%;text-align:left;margin:6px 0}
 #wl p{margin:6px 0}
+#wl button.sel{outline:2px solid #fff}
 #wl .s{font-size:12px;color:#aab}
 #hd .bd{max-height:60vh;overflow:auto;font-size:14px}
 #hd h4{margin:14px 0 4px;color:var(--b)}
@@ -80,7 +78,7 @@ button.red:hover{background:#c81e22}
 <body>
 <header>
   <button id="back" class="o" hidden>返回</button>
-  <h1 id="ttl">何岩音乐册</h1>
+  <h1 id="ttl">会议助手（by 何岩）</h1>
   <div class="tabs"><button id="t-m" class="on">音乐册</button><button id="t-g">图库</button><button id="t-f">文件</button></div>
   <span class="sp"></span>
   <button id="new">新建音乐册</button>
@@ -88,15 +86,15 @@ button.red:hover{background:#c81e22}
   <button id="fs" class="red" hidden>全屏放映</button>
   <button id="ren" class="o" hidden>改名</button>
   <button id="cvb" class="o" hidden>换封面</button>
-  <button id="pm" class="o">放映 PPT</button>
+  <button id="wb" class="o">打开 WPS</button>
+  <button id="mt" class="o">会议模式：关</button>
   <button id="hp" class="o">教程</button>
   <button id="sync" class="o">同步</button>
   <input id="file" type="file" accept="audio/*,.mp3,.wav,.wma,.flac,.m4a,.ogg" multiple hidden>
   <input id="imf" type="file" accept="image/*" multiple hidden>
   <input id="ff" type="file" multiple hidden>
-  <input id="ppf" type="file" accept=".pptx" hidden>
 </header>
-<main><div id="fb" hidden><b>WPS 助手（Windows）</b>：两个文件下载后放在同一个文件夹，双击“启动助手.bat”。 <button class="o" id="d1">下载 wps-helper.ps1</button> <button class="o" id="d2">下载 启动助手.bat</button><span class="a"> 浏览器可能提示“不常见的文件”，选“保留”即可。</span></div><div id="grid"></div><div id="empty"></div></main>
+<main><div id="fb" hidden><b>会议助手（Windows 版）</b>：把“会议助手.exe”上传到这里，以后在任何 Windows 电脑打开本页都能下载使用。浏览器可能提示“不常见的文件”，选“保留”即可。</div><div id="grid"></div><div id="empty"></div></main>
 <div id="bar">
   <button id="pv" class="o">上一首</button>
   <button id="pl" style="min-width:76px">播放</button>
@@ -108,23 +106,19 @@ button.red:hover{background:#c81e22}
 </div>
 <div id="nb"></div>
 <div id="toast"></div>
-<div id="pure" hidden><img id="pimg" alt="" hidden><div id="pw" hidden></div><div id="wl" hidden></div></div>
+<div id="pure" hidden><img id="pimg" alt="" hidden><div id="wl" hidden></div></div>
 
 <dialog id="dg"><h3 style="margin:0">编辑歌曲</h3>
   <label>歌名<input id="e-t" type="text"></label>
   <label>歌手<input id="e-a" type="text"></label>
   <div class="row"><button class="o" id="e-x">取消</button><button id="e-s">保存</button></div></dialog>
-<dialog id="pd"><h3 style="margin:0">放映 PPT</h3>
-  <div class="r2"><span id="ppn"></span><button class="o" id="ppb">选择 PPTX</button></div>
-  <div class="tip">全屏后键盘全部失效，只有鼠标双击能退出；空格仍可暂停音乐；↑ ↓ 或翻页笔可翻页。只支持 .pptx。若显示不完整，请在 PowerPoint 里“导出 → 另存为图片（所有幻灯片）”，把图片传到“图库”里放映，效果和原稿完全一致。</div>
-  <div class="row"><button class="o" id="pc">关闭</button><button id="p2" class="red">全屏放映</button></div></dialog>
 
 <dialog id="hd" style="width:min(560px,94vw)"><h3 style="margin:0 0 8px">使用教程</h3><div class="bd">
 <h4>音乐册</h4><ul><li>顶部选“音乐册” → “新建音乐册”起名字 → 点进去 → “上传音乐”。</li><li>每个音乐册会自动生成一张 AI 封面，里面的歌都用这张封面；不满意可点“换封面”。</li><li>点“播放”或任意歌曲，只会在当前音乐册里循环。歌下面有“编辑”（改歌名/歌手）和“删除”。</li><li><b>空格键只会暂停</b>，不会继续播放；要继续请点“播放”。</li></ul>
-<h4>图库与全屏放映</h4><ul><li>选“图库” → 新建图库 → “上传图片”，可一次选很多张。</li><li>点红色“全屏放映”（或点某张图）进入全屏，只显示图片。↑ ↓ 切换，翻页笔也可以。</li><li>全屏后键盘基本全部失效，只有空格（暂停音乐）和 ↑ ↓ 可用，<b>双击鼠标退出</b>。</li><li>全屏时会自动阻止电脑熄屏。</li></ul>
-<h4>PPT</h4><ul><li>“放映 PPT”可选 .pptx 在网页里放映，但网页渲染不如 WPS 精确（字体、对齐可能有差异）。</li><li>想要原样效果：用下面的 WPS 助手，或在 WPS 里导出为图片传到图库。</li></ul>
-<h4>WPS 助手（可选，仅 Windows）</h4><ul><li>双击“启动助手.bat”，保持黑色窗口打开。页面最下面显示“WPS 助手：已连接”即可。</li><li>在全屏图片/PPT 时按 <b>Tab</b>：切换到 WPS 里正在用的那份 PPT 并全屏放映。</li><li>按 <b>`</b>（数字 1 左边那个键）：列出 WPS 里所有已打开的文件，点一个就切过去并全屏放映。</li><li>WPS 放映时按空格：先暂停网页音乐（这一下不会翻页），音乐停了之后空格恢复 WPS 原有功能。</li></ul>
-<h4>文件助手</h4><ul><li>顶部选“文件”，可上传任何文件（最大 60MB），在任何电脑打开网页都能下载。</li><li>这里也能直接下载 WPS 助手的两个文件，不用带着它们到处走。</li></ul>
+<h4>图库与全屏放映</h4><ul><li>选“图库” → 新建图库 → “上传图片”，可一次选很多张。</li><li>点红色“全屏放映”（或点某张图）进入全屏，只显示图片。↑ ↓ 切换，翻页笔也可以。</li><li>全屏后键盘基本全部失效，只有空格（暂停音乐）、↑ ↓ 和 Esc（打开 WPS）可用，<b>双击鼠标退出</b>。</li><li>全屏时会自动阻止电脑熄屏。</li></ul>
+<h4>会议模式</h4><ul><li>点顶部“会议模式”开启。之后<b>在任何界面（包括 WPS 放映中）按 ` 键</b>（数字 1 左边那个键），都会全屏显示你最近打开的图库的图片。</li><li>全局按键需要用“会议助手.exe”；网页版只在本页有效。开启期间，` 键在其它软件里不能输入。</li></ul>
+<h4>会议助手.exe（Windows）</h4><ul><li>双击“会议助手.exe”即可，网页、WPS 联动、防熄屏都在里面，不用装别的。</li><li>在全屏图片时，<b>单击 Esc</b>：直接打开（切到）WPS；WPS 里正在放映的会优先显示。顶部也有“打开 WPS”按钮。</li><li>在 WPS 里 Esc 照常使用（结束放映等）。要回到全屏图片：开启会议模式后按 <b>`</b>，或用 Alt+Tab 切回。</li><li>WPS 放映时按空格：先暂停音乐（这一下不会翻页），音乐停了之后空格恢复 WPS 原有功能。</li><li>关闭窗口，程序一起退出。</li></ul>
+<h4>文件助手</h4><ul><li>顶部选“文件”，可上传任何文件（最大 60MB），在任何电脑打开网页都能下载。</li><li>把“会议助手.exe”也传到这里，到哪台电脑都能下载。</li></ul>
 <h4>同步与加速</h4><ul><li>上传、改名、删除后约 3 秒会自动同步到 GitHub，别的电脑打开网页就能看到。</li><li>页面最下面显示各加速节点和延迟，默认自动选最快，也可手动点选；“上传通道”显示同步服务是否可用。</li></ul>
 </div><div class="row"><button id="hc">知道了</button></div></dialog>
 
@@ -149,7 +143,7 @@ const DB=new Promise((ok,no)=>{const r=indexedDB.open('heyanmusic',1);r.onupgrad
 const tx=async(m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction('s',m);const q=f(t.objectStore('s'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
 const dbPut=s=>tx('readwrite',o=>o.put(s)),dbDel=id=>tx('readwrite',o=>o.delete(id)),dbAll=()=>tx('readonly',o=>o.getAll());
 
-let albums=[],songs=[],galls=[],images=[],docs=[],ppt=null;
+let albums=[],songs=[],galls=[],images=[],docs=[];
 let tab='m',vw={m:null,g:null},queue=[],cur=-1;
 const inA=id=>songs.filter(s=>s.album===id).sort((a,b)=>a.t-b.t);
 const inG=id=>images.filter(i=>i.gal===id).sort((a,b)=>a.t-b.t);
@@ -177,7 +171,7 @@ function nodeBar(){
     +NODES.map((n,i)=>`<button class="nc${mode!=='auto'&&+mode===i?' on':''}" data-n="${i}">${esc(n[0])}<i class="${lat[i]===null?'':cls(lat[i])}">${ms(lat[i])}</i></button>`).join('')
     +`<button class="nc" data-n="t">重新测速</button>`
     +`<span title="${esc(wmsg)}">｜上传通道 <b class="${wlat===null?'':wlat<0?'bad':cls(wlat)}">${wlat===null?'检测中…':wlat<0?'不可用（'+esc(wmsg)+'）':wlat+'ms'}</b></span>`
-    +`<span>｜WPS 助手 <b class="${helperOn?'ok':''}">${helperOn?'已连接':'未启动'}</b></span>`;
+    +`<span>｜会议助手 <b class="${helperOn?'ok':''}">${helperOn?'已连接':'未启动'}</b></span>`;
 }
 $('#nb').onclick=e=>{
   const b=e.target.closest('[data-n]');if(!b)return;const v=b.dataset.n;
@@ -246,13 +240,13 @@ function render(){
   const open=vw[tab],list=tab==='m'?albums:galls;
   let o=open&&list.find(a=>a.id===open);if(open&&!o){vw[tab]=null}
   const p=playing();let html='',n=0;
-  $('#t-m').className=tab==='m'?'on':'';$('#t-f').className=tab==='f'?'on':'';$('#fb').hidden=tab!=='f';$('#t-g').className=tab==='g'?'on':'';
+  $('#t-m').className=tab==='m'?'on':'';$('#t-f').className=tab==='f'?'on':'';$('#fb').hidden=tab!=='f'||IN_APP;$('#t-g').className=tab==='g'?'on':'';
   $('#back').hidden=!o;$('#new').hidden=!!o;$('#up').hidden=!o;$('#ren').hidden=!o;
   $('#fs').hidden=!(o&&tab==='g'&&inG(o.id).length);
   $('#cvb').hidden=!(o&&tab==='m');
   $('#new').textContent=tab==='m'?'新建音乐册':'新建图库';
   $('#up').textContent=tab==='m'?'上传音乐':'上传图片';
-  $('#ttl').textContent=o?o.name:'何岩音乐册';
+  $('#ttl').textContent=o?o.name:'会议助手（by 何岩）';
   if(tab==='f'){$('#new').hidden=true;$('#up').hidden=false;$('#up').textContent='上传文件';$('#cvb').hidden=true;$('#fs').hidden=true;$('#ren').hidden=true;$('#back').hidden=true}
   if(tab==='f'){
     const l=[...docs].sort((a,b)=>b.t-a.t);n=l.length;
@@ -298,7 +292,7 @@ $('#grid').onclick=e=>{
   if(k=t.closest('[data-ds]'))return delSong(k.dataset.ds);
   if(k=t.closest('[data-es]'))return editSong(k.dataset.es);
   if(k=t.closest('[data-a]')){vw.m=k.dataset.a;scrollTo(0,0);return render()}
-  if(k=t.closest('[data-g]')){vw.g=k.dataset.g;scrollTo(0,0);return render()}
+  if(k=t.closest('[data-g]')){vw.g=k.dataset.g;lastGal=vw.g;scrollTo(0,0);return render()}
   if(k=t.closest('[data-i]'))return enterImages(inG(vw.g),+k.dataset.i);
   if(k=t.closest('[data-s]')){const ss=inA(vw.m);playQueue(ss,ss.findIndex(s=>s.id===k.dataset.s))}
 };
@@ -308,7 +302,7 @@ $('#back').onclick=()=>{vw[tab]=null;render()};
 $('#new').onclick=async()=>{
   const name=(prompt(tab==='m'?'给音乐册取个名字':'给图库取个名字')||'').trim();if(!name)return;
   const a={id:uid(tab==='m'?'a':'g'),k:tab==='m'?'a':'g',name,t:Date.now()};
-  await dbPut(a);(tab==='m'?albums:galls).push(a);vw[tab]=a.id;render();touch();if(tab==='m'){toast('正在为音乐册生成 AI 封面…');genCover(a)}
+  await dbPut(a);(tab==='m'?albums:galls).push(a);vw[tab]=a.id;if(tab==='g')lastGal=a.id;render();touch();if(tab==='m'){toast('正在为音乐册生成 AI 封面…');genCover(a)}
 };
 $('#ren').onclick=async()=>{
   const a=(tab==='m'?albums:galls).find(x=>x.id===vw[tab]),name=(prompt('新名字',a.name)||'').trim();
@@ -359,15 +353,12 @@ $('#imf').onchange=async e=>{
   e.target.value='';render();toast('已添加 '+n+' 张图片');touch();
 };
 /* ---------- 文件助手：上传 / 下载任意文件 ---------- */
-const HELPER={ps1:'77u/IyDkvZXlsqnpn7PkuZDlhowgwrcgV1BTIOWKqeaJi++8iOS7hSBXaW5kb3dz77yM5LiN6ZyA6KaB5a6J6KOF5Lu75L2V5Lic6KW/77yJCiMg5L2c55So77ya4pGgIOiuqee9kemhteiDveWIh+aNouWIsOW3suaJk+W8gOeahCBXUFMg5ryU56S65bm25YWo5bGP5pS+5pigICDikaEgV1BTIOaUvuaYoOaXtuaMieepuuagvOWFiOaaguWBnOe9kemhtemfs+S5kAojIOeUqOazle+8muWPjOWHu+KAnOWQr+WKqOWKqeaJiy5iYXTigJ3vvIznqpflj6Pkv53mjIHmiZPlvIDljbPlj6/vvJvlhbPpl63nqpflj6MgPSDlhbPpl63liqnmiYsKJEVycm9yQWN0aW9uUHJlZmVyZW5jZSA9ICdDb250aW51ZScKQWRkLVR5cGUgLVJlZmVyZW5jZWRBc3NlbWJsaWVzIFN5c3RlbS5XaW5kb3dzLkZvcm1zIC1UeXBlRGVmaW5pdGlvbiBAJwp1c2luZyBTeXN0ZW07CnVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5Db25jdXJyZW50Owp1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnMuR2VuZXJpYzsKdXNpbmcgU3lzdGVtLkRpYWdub3N0aWNzOwp1c2luZyBTeXN0ZW0uUnVudGltZS5JbnRlcm9wU2VydmljZXM7CnVzaW5nIFN5c3RlbS5UZXh0Owp1c2luZyBTeXN0ZW0uVGhyZWFkaW5nOwp1c2luZyBTeXN0ZW0uV2luZG93cy5Gb3JtczsKCnB1YmxpYyBzdGF0aWMgY2xhc3MgSGsgewogIHB1YmxpYyBzdGF0aWMgdm9sYXRpbGUgYm9vbCBQbGF5aW5nOwogIHB1YmxpYyBzdGF0aWMgQ29uY3VycmVudFF1ZXVlPHN0cmluZz4gUSA9IG5ldyBDb25jdXJyZW50UXVldWU8c3RyaW5nPigpOwogIGRlbGVnYXRlIEludFB0ciBQcm9jKGludCBuLCBJbnRQdHIgdywgSW50UHRyIGwpOwogIGRlbGVnYXRlIGJvb2wgRW51bVByb2MoSW50UHRyIGgsIEludFB0ciBsKTsKICBbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildIHN0YXRpYyBleHRlcm4gSW50UHRyIFNldFdpbmRvd3NIb29rRXgoaW50IGlkLCBQcm9jIHAsIEludFB0ciBtLCB1aW50IHQpOwogIFtEbGxJbXBvcnQoInVzZXIzMi5kbGwiKV0gc3RhdGljIGV4dGVybiBJbnRQdHIgQ2FsbE5leHRIb29rRXgoSW50UHRyIGgsIGludCBuLCBJbnRQdHIgdywgSW50UHRyIGwpOwogIFtEbGxJbXBvcnQoImtlcm5lbDMyLmRsbCIsIENoYXJTZXQgPSBDaGFyU2V0LlVuaWNvZGUpXSBzdGF0aWMgZXh0ZXJuIEludFB0ciBHZXRNb2R1bGVIYW5kbGUoc3RyaW5nIG4pOwogIFtEbGxJbXBvcnQoImtlcm5lbDMyLmRsbCIpXSBzdGF0aWMgZXh0ZXJuIHVpbnQgU2V0VGhyZWFkRXhlY3V0aW9uU3RhdGUodWludCBmKTsKICBbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildIHN0YXRpYyBleHRlcm4gSW50UHRyIEdldEZvcmVncm91bmRXaW5kb3coKTsKICBbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildIHN0YXRpYyBleHRlcm4gdWludCBHZXRXaW5kb3dUaHJlYWRQcm9jZXNzSWQoSW50UHRyIGgsIG91dCB1aW50IHBpZCk7CiAgW0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXSBzdGF0aWMgZXh0ZXJuIGJvb2wgRW51bVdpbmRvd3MoRW51bVByb2MgcCwgSW50UHRyIGwpOwogIFtEbGxJbXBvcnQoInVzZXIzMi5kbGwiKV0gc3RhdGljIGV4dGVybiBib29sIElzV2luZG93VmlzaWJsZShJbnRQdHIgaCk7CiAgW0RsbEltcG9ydCgidXNlcjMyLmRsbCIsIENoYXJTZXQgPSBDaGFyU2V0LlVuaWNvZGUpXSBzdGF0aWMgZXh0ZXJuIGludCBHZXRXaW5kb3dUZXh0KEludFB0ciBoLCBTdHJpbmdCdWlsZGVyIHMsIGludCBuKTsKICBbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTsKICBbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildIHN0YXRpYyBleHRlcm4gYm9vbCBTaG93V2luZG93KEludFB0ciBoLCBpbnQgYyk7CiAgW0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXSBzdGF0aWMgZXh0ZXJuIGJvb2wgSXNJY29uaWMoSW50UHRyIGgpOwogIFtEbGxJbXBvcnQoInVzZXIzMi5kbGwiKV0gc3RhdGljIGV4dGVybiB2b2lkIGtleWJkX2V2ZW50KGJ5dGUgdmssIGJ5dGUgc2MsIHVpbnQgZmwsIFVJbnRQdHIgZXgpOwoKICBzdGF0aWMgUHJvYyBrZWVwOwogIHN0YXRpYyBib29sIHN3YWxsb3dVcDsKICBzdGF0aWMgc3RyaW5nW10gbmFtZXMgPSB7ICJ3cHMiLCAid3BwIiwgInBvd2VycG50IiB9OwoKICBwdWJsaWMgc3RhdGljIHN0cmluZyBQcm9jT2YoSW50UHRyIGgpIHsKICAgIHVpbnQgcGlkOyBHZXRXaW5kb3dUaHJlYWRQcm9jZXNzSWQoaCwgb3V0IHBpZCk7CiAgICB0cnkgeyByZXR1cm4gUHJvY2Vzcy5HZXRQcm9jZXNzQnlJZCgoaW50KXBpZCkuUHJvY2Vzc05hbWUuVG9Mb3dlcigpOyB9IGNhdGNoIHsgcmV0dXJuICIiOyB9CiAgfQoKICBzdGF0aWMgSW50UHRyIENiKGludCBuLCBJbnRQdHIgdywgSW50UHRyIGwpIHsKICAgIGlmIChuID49IDApIHsKICAgICAgaW50IHZrID0gTWFyc2hhbC5SZWFkSW50MzIobCk7CiAgICAgIGludCBmbGFncyA9IE1hcnNoYWwuUmVhZEludDMyKGwsIDgpOwogICAgICBpbnQgbXNnID0gKGludCl3OwogICAgICBpZiAodmsgPT0gMHgyMCAmJiAoZmxhZ3MgJiAweDEwKSA9PSAwKSB7ICAgICAgICAgICAgICAvLyDnqbrmoLzvvIzkuJTkuI3mmK/nqIvluo/mqKHmi5/nmoQKICAgICAgICBib29sIGRvd24gPSAobXNnID09IDB4MTAwIHx8IG1zZyA9PSAweDEwNCk7CiAgICAgICAgYm9vbCB1cCA9IChtc2cgPT0gMHgxMDEgfHwgbXNnID09IDB4MTA1KTsKICAgICAgICBpZiAoZG93biAmJiBQbGF5aW5nICYmIEFycmF5LkluZGV4T2YobmFtZXMsIFByb2NPZihHZXRGb3JlZ3JvdW5kV2luZG93KCkpKSA+PSAwKSB7CiAgICAgICAgICBRLkVucXVldWUoInBhdXNlIik7IFBsYXlpbmcgPSBmYWxzZTsgc3dhbGxvd1VwID0gdHJ1ZTsKICAgICAgICAgIHJldHVybiAoSW50UHRyKTE7ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC8vIOi/meS4gOasoeepuuagvOWPqueUqOadpeaaguWBnOmfs+S5kO+8jOS4jeS8oOe7mSBXUFMKICAgICAgICB9CiAgICAgICAgaWYgKHVwICYmIHN3YWxsb3dVcCkgeyBzd2FsbG93VXAgPSBmYWxzZTsgcmV0dXJuIChJbnRQdHIpMTsgfQogICAgICB9CiAgICB9CiAgICByZXR1cm4gQ2FsbE5leHRIb29rRXgoSW50UHRyLlplcm8sIG4sIHcsIGwpOwogIH0KCiAgcHVibGljIHN0YXRpYyB2b2lkIFN0YXJ0KCkgewogICAgVGhyZWFkIHQgPSBuZXcgVGhyZWFkKCgpID0+IHsKICAgICAga2VlcCA9IENiOwogICAgICBTZXRXaW5kb3dzSG9va0V4KDEzLCBrZWVwLCBHZXRNb2R1bGVIYW5kbGUoUHJvY2Vzcy5HZXRDdXJyZW50UHJvY2VzcygpLk1haW5Nb2R1bGUuTW9kdWxlTmFtZSksIDApOwogICAgICBBcHBsaWNhdGlvbi5SdW4oKTsKICAgIH0pOwogICAgdC5Jc0JhY2tncm91bmQgPSB0cnVlOyB0LlNldEFwYXJ0bWVudFN0YXRlKEFwYXJ0bWVudFN0YXRlLlNUQSk7IHQuU3RhcnQoKTsKICB9CgogIHB1YmxpYyBzdGF0aWMgdm9pZCBBd2FrZShib29sIG9uKSB7IFNldFRocmVhZEV4ZWN1dGlvblN0YXRlKG9uID8gMHg4MDAwMDAwM3UgOiAweDgwMDAwMDAwdSk7IH0KCiAgcHVibGljIHN0YXRpYyBMaXN0PHN0cmluZz4gV2lucygpIHsKICAgIExpc3Q8c3RyaW5nPiByID0gbmV3IExpc3Q8c3RyaW5nPigpOwogICAgRW51bVdpbmRvd3MoKGgsIGwpID0+IHsKICAgICAgaWYgKElzV2luZG93VmlzaWJsZShoKSkgewogICAgICAgIFN0cmluZ0J1aWxkZXIgc2IgPSBuZXcgU3RyaW5nQnVpbGRlcigyNTYpOyBHZXRXaW5kb3dUZXh0KGgsIHNiLCAyNTYpOwogICAgICAgIHN0cmluZyB0ID0gc2IuVG9TdHJpbmcoKTsKICAgICAgICBpZiAodC5MZW5ndGggPiAwICYmIEFycmF5LkluZGV4T2YobmFtZXMsIFByb2NPZihoKSkgPj0gMCkgci5BZGQoaC5Ub0ludDY0KCkgKyAifCIgKyB0KTsKICAgICAgfQogICAgICByZXR1cm4gdHJ1ZTsKICAgIH0sIEludFB0ci5aZXJvKTsKICAgIHJldHVybiByOwogIH0KCiAgcHVibGljIHN0YXRpYyB2b2lkIEFjdGl2YXRlKGxvbmcgaHduZCkgewogICAgSW50UHRyIGggPSBuZXcgSW50UHRyKGh3bmQpOwogICAgaWYgKElzSWNvbmljKGgpKSBTaG93V2luZG93KGgsIDkpOwogICAga2V5YmRfZXZlbnQoMHgxMiwgMCwgMCwgVUludFB0ci5aZXJvKTsgU2V0Rm9yZWdyb3VuZFdpbmRvdyhoKTsga2V5YmRfZXZlbnQoMHgxMiwgMCwgMiwgVUludFB0ci5aZXJvKTsKICB9CiAgcHVibGljIHN0YXRpYyB2b2lkIEY1KCkgeyBrZXliZF9ldmVudCgweDc0LCAwLCAwLCBVSW50UHRyLlplcm8pOyBrZXliZF9ldmVudCgweDc0LCAwLCAyLCBVSW50UHRyLlplcm8pOyB9Cn0KJ0AKCiRpZHMgPSAnS1dQUC5BcHBsaWNhdGlvbicsICdXUFAuQXBwbGljYXRpb24nLCAnUG93ZXJQb2ludC5BcHBsaWNhdGlvbicKZnVuY3Rpb24gR2V0LUFwcCgkaWQpIHsgdHJ5IHsgW1J1bnRpbWUuSW50ZXJvcFNlcnZpY2VzLk1hcnNoYWxdOjpHZXRBY3RpdmVPYmplY3QoJGlkKSB9IGNhdGNoIHsgJG51bGwgfSB9CgpmdW5jdGlvbiBHZXQtSXRlbXMgewogICRpdGVtcyA9IEAoKTsgJHNlZW4gPSBAe30KICBmb3JlYWNoICgkaWQgaW4gJGlkcykgewogICAgJGEgPSBHZXQtQXBwICRpZDsgaWYgKC1ub3QgJGEpIHsgY29udGludWUgfQogICAgdHJ5IHsKICAgICAgJG4gPSAkYS5QcmVzZW50YXRpb25zLkNvdW50CiAgICAgIGZvciAoJGkgPSAxOyAkaSAtbGUgJG47ICRpKyspIHsKICAgICAgICAkcCA9ICRhLlByZXNlbnRhdGlvbnMuSXRlbSgkaSkKICAgICAgICAka2V5ID0gW3N0cmluZ10kcC5GdWxsTmFtZSArICd8JyArIFtzdHJpbmddJHAuTmFtZQogICAgICAgIGlmICgkc2Vlblska2V5XSkgeyBjb250aW51ZSB9OyAkc2Vlblska2V5XSA9IDEKICAgICAgICAkaXRlbXMgKz0gW3BzY3VzdG9tb2JqZWN0XUB7IGtpbmQgPSAnY29tJzsgYXBwID0gJGlkOyBpZHggPSAkaTsgbmFtZSA9IFtzdHJpbmddJHAuTmFtZTsgcGF0aCA9IFtzdHJpbmddJHAuRnVsbE5hbWUgfQogICAgICB9CiAgICB9IGNhdGNoIHt9CiAgfQogIGlmICgkaXRlbXMuQ291bnQgLWVxIDApIHsKICAgIGZvcmVhY2ggKCR3IGluIFtIa106OldpbnMoKSkgeyAkcyA9ICR3LlNwbGl0KCd8JywgMik7ICRpdGVtcyArPSBbcHNjdXN0b21vYmplY3RdQHsga2luZCA9ICd3aW4nOyBod25kID0gJHNbMF07IG5hbWUgPSAkc1sxXSB9IH0KICB9CiAgcmV0dXJuICwgJGl0ZW1zCn0KCmZ1bmN0aW9uIFN0YXJ0LVNob3coJGEsICRwKSB7CiAgdHJ5IHsgJHAuV2luZG93cy5JdGVtKDEpLkFjdGl2YXRlKCkgfSBjYXRjaCB7fQogIHRyeSB7CiAgICBpZiAoJGEuU2xpZGVTaG93V2luZG93cy5Db3VudCAtZ3QgMCkgeyAkYS5TbGlkZVNob3dXaW5kb3dzLkl0ZW0oMSkuQWN0aXZhdGUoKSB9CiAgICBlbHNlIHsgJHAuU2xpZGVTaG93U2V0dGluZ3MuUnVuKCkgfCBPdXQtTnVsbCB9CiAgfSBjYXRjaCB7IFtIa106OkY1KCkgfQp9CgpmdW5jdGlvbiBHbygkcSkgewogIGlmICgkcVsnYXBwJ10pIHsKICAgICRhID0gR2V0LUFwcCAkcVsnYXBwJ107IGlmICgtbm90ICRhKSB7IHRocm93ICdXUFMg5rKh5pyJ5Zyo6L+Q6KGMJyB9CiAgICBTdGFydC1TaG93ICRhICgkYS5QcmVzZW50YXRpb25zLkl0ZW0oW2ludF0kcVsnaWR4J10pKQogIH0gZWxzZWlmICgkcVsnaHduZCddKSB7CiAgICBbSGtdOjpBY3RpdmF0ZShbbG9uZ10kcVsnaHduZCddKTsgU3RhcnQtU2xlZXAgLU1pbGxpc2Vjb25kcyA0MDA7IFtIa106OkY1KCkKICB9IGVsc2UgeyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMg5rKh5oyH5a6a77ya5YiH5Yiw5b2T5YmN5q2j5Zyo55So55qE6YKj5LiA5Lu9CiAgICBmb3JlYWNoICgkaWQgaW4gJGlkcykgewogICAgICAkYSA9IEdldC1BcHAgJGlkOyBpZiAoLW5vdCAkYSkgeyBjb250aW51ZSB9CiAgICAgIHRyeSB7ICRwID0gJGEuQWN0aXZlUHJlc2VudGF0aW9uOyBpZiAoJHApIHsgU3RhcnQtU2hvdyAkYSAkcDsgcmV0dXJuIH0gfSBjYXRjaCB7fQogICAgfQogICAgJGl0ID0gR2V0LUl0ZW1zCiAgICBpZiAoJGl0LkNvdW50IC1lcSAwKSB7IHRocm93ICfmsqHmnInmo4DmtYvliLDlt7LmiZPlvIDnmoQgV1BTIOaWh+S7ticgfQogICAgaWYgKCRpdFswXS5raW5kIC1lcSAnY29tJykgeyAkYSA9IEdldC1BcHAgJGl0WzBdLmFwcDsgU3RhcnQtU2hvdyAkYSAoJGEuUHJlc2VudGF0aW9ucy5JdGVtKFtpbnRdJGl0WzBdLmlkeCkpIH0KICAgIGVsc2UgeyBbSGtdOjpBY3RpdmF0ZShbbG9uZ10kaXRbMF0uaHduZCk7IFN0YXJ0LVNsZWVwIC1NaWxsaXNlY29uZHMgNDAwOyBbSGtdOjpGNSgpIH0KICB9Cn0KCltIa106OlN0YXJ0KCkKJGwgPSBOZXctT2JqZWN0IE5ldC5IdHRwTGlzdGVuZXIKJGwuUHJlZml4ZXMuQWRkKCdodHRwOi8vMTI3LjAuMC4xOjE3ODkwLycpCnRyeSB7ICRsLlN0YXJ0KCkgfSBjYXRjaCB7IFdyaXRlLUhvc3QgJ+WQr+WKqOWksei0pe+8muerr+WPoyAxNzg5MCDooqvljaDnlKjvvIzlj6/og73liqnmiYvlt7Lnu4/lnKjov5DooYzkuobjgIInIC1Gb3JlZ3JvdW5kQ29sb3IgUmVkOyBSZWFkLUhvc3QgJ+aMieWbnui9pumAgOWHuic7IGV4aXQgfQpXcml0ZS1Ib3N0ICfkvZXlsqnpn7PkuZDlhowgV1BTIOWKqeaJi+W3suWQr+WKqOOAguivt+S/neaMgeatpOeql+WPo+aJk+W8gO+8m+WFs+mXreeql+WPo+WNs+WPr+mAgOWHuuOAgicgLUZvcmVncm91bmRDb2xvciBHcmVlbgoKd2hpbGUgKCRsLklzTGlzdGVuaW5nKSB7CiAgJGMgPSAkbC5HZXRDb250ZXh0KCk7ICRycSA9ICRjLlJlcXVlc3Q7ICRycyA9ICRjLlJlc3BvbnNlCiAgJHJzLkhlYWRlcnMuQWRkKCdBY2Nlc3MtQ29udHJvbC1BbGxvdy1PcmlnaW4nLCAnKicpCiAgJHJzLkhlYWRlcnMuQWRkKCdBY2Nlc3MtQ29udHJvbC1BbGxvdy1Qcml2YXRlLU5ldHdvcmsnLCAndHJ1ZScpCiAgJHJzLkhlYWRlcnMuQWRkKCdBY2Nlc3MtQ29udHJvbC1BbGxvdy1NZXRob2RzJywgJ0dFVCxQT1NULE9QVElPTlMnKQogICRycy5IZWFkZXJzLkFkZCgnQWNjZXNzLUNvbnRyb2wtQWxsb3ctSGVhZGVycycsICcqJykKICAkYm9keSA9ICdvayc7ICRjb2RlID0gMjAwCiAgdHJ5IHsKICAgIGlmICgkcnEuSHR0cE1ldGhvZCAtZXEgJ09QVElPTlMnKSB7ICRjb2RlID0gMjA0OyAkYm9keSA9ICcnIH0KICAgIGVsc2UgeyBzd2l0Y2ggKCRycS5VcmwuQWJzb2x1dGVQYXRoKSB7CiAgICAgICcvcG9sbCcgewogICAgICAgIFtIa106OlBsYXlpbmcgPSAoJHJxLlF1ZXJ5U3RyaW5nWydwbGF5aW5nJ10gLWVxICcxJykKICAgICAgICBbSGtdOjpBd2FrZSgkcnEuUXVlcnlTdHJpbmdbJ2F3YWtlJ10gLWVxICcxJykKICAgICAgICAkZXYgPSBAKCk7ICR4ID0gJG51bGwKICAgICAgICB3aGlsZSAoW0hrXTo6US5UcnlEZXF1ZXVlKFtyZWZdJHgpKSB7ICRldiArPSAkeCB9CiAgICAgICAgJGJvZHkgPSBDb252ZXJ0VG8tSnNvbiAtSW5wdXRPYmplY3QgQCgkZXYpIC1Db21wcmVzcwogICAgICB9CiAgICAgICcvbGlzdCcgeyAkaXQgPSBHZXQtSXRlbXM7ICRib2R5ID0gQ29udmVydFRvLUpzb24gLUlucHV0T2JqZWN0IEAoJGl0KSAtQ29tcHJlc3MgfQogICAgICAnL2dvdG8nIHsgR28gJHJxLlF1ZXJ5U3RyaW5nOyAkYm9keSA9ICdvaycgfQogICAgICBkZWZhdWx0IHsgJGJvZHkgPSAnb2snIH0KICAgIH0gfQogIH0gY2F0Y2ggeyAkY29kZSA9IDUwMDsgJGJvZHkgPSBbc3RyaW5nXSRfLkV4Y2VwdGlvbi5NZXNzYWdlIH0KICAkYnVmID0gW1RleHQuRW5jb2RpbmddOjpVVEY4LkdldEJ5dGVzKCRib2R5KQogICRycy5TdGF0dXNDb2RlID0gJGNvZGU7ICRycy5Db250ZW50VHlwZSA9ICd0ZXh0L3BsYWluOyBjaGFyc2V0PXV0Zi04JwogICRycy5Db250ZW50TGVuZ3RoNjQgPSAkYnVmLkxlbmd0aDsgJHJzLk91dHB1dFN0cmVhbS5Xcml0ZSgkYnVmLCAwLCAkYnVmLkxlbmd0aCk7ICRycy5DbG9zZSgpCn0K',bat:'QGVjaG8gb2ZmDQpjaGNwIDY1MDAxID5udWwNCnRpdGxlIOS9leWyqemfs+S5kOWGjCBXUFMg5Yqp5omLDQpwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUV4ZWN1dGlvblBvbGljeSBCeXBhc3MgLVNUQSAtRmlsZSAiJX5kcDB3cHMtaGVscGVyLnBzMSINCnBhdXNlDQo='};
 const fsize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round((n||0)/1024))+' KB';
 function saveBlob(b,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
 function dlBytes(name,b64s){const bin=atob(b64s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);saveBlob(new Blob([u]),name)}
-$('#d1').onclick=()=>dlBytes('wps-helper.ps1',HELPER.ps1);
-$('#d2').onclick=()=>dlBytes('启动助手.bat',HELPER.bat);
 $('#ff').onchange=async e=>{
   let n=0;
   for(const f of e.target.files){
@@ -444,7 +435,7 @@ addEventListener('keyup',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(documen
 function meta(s){
   if(!('mediaSession' in navigator))return;
   const al=albums.find(a=>a.id===s.album);
-  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',album:al?al.name:'何岩音乐册',artwork:(al&&albumCover(al))?[{src:albumCover(al),sizes:'512x512'}]:[]});
+  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',album:al?al.name:'会议助手（by 何岩）',artwork:(al&&albumCover(al))?[{src:albumCover(al),sizes:'512x512'}]:[]});
 }
 if('mediaSession' in navigator){
   const m=navigator.mediaSession;
@@ -483,7 +474,6 @@ async function pull(){
   const merge=async(rem,loc,ok)=>{for(const x of rem)if(ok(x)&&!gone.has(x.id)&&!loc.find(y=>y.id===x.id)){await dbPut(x);loc.push(x);add++}};
   await merge(rm.albums,albums,()=>1);await merge(rm.songs,songs,x=>x.album);
   await merge(rm.galleries,galls,()=>1);await merge(rm.images,images,x=>x.gal);await merge(rm.files,docs,()=>1);
-  if(!ppt&&rm.show.ppt){await dbPut(rm.show.ppt);ppt=rm.show.ppt;add++}
   if(add)render();
 }
 let syncing=false,again=false,st;
@@ -500,7 +490,7 @@ async function syncNow(auto){
       ...albums.filter(a=>a.cvBlob&&!a.cvPath).map(a=>[a,`show/cov_${a.id}_${Date.now().toString(36)}.jpg`,'封面 '+a.name,a.cvBlob]),
       ...images.filter(s=>s.blob&&!s.path).map(s=>[s,`show/${s.id}.${s.ext}`,s.name,s.blob]),
       ...docs.filter(s=>s.blob&&!s.path).map(s=>[s,`show/${s.id}.${s.ext}`,s.name,s.blob]),
-      ...(ppt&&ppt.blob&&!ppt.path?[[ppt,'show/ppt.pptx',ppt.name,ppt.blob]]:[])];
+    ];
     let n=0;
     for(const[o,path,label,bl]of jobs){toast(`上传 ${++n}/${jobs.length}：${label}`,0);await send(path,await b64(bl),'add '+label);if(o.k==='a')o.cvPath=path;else o.path=path;await dbPut(o)}
     const mk=async(rem,loc,needPath)=>{
@@ -510,14 +500,12 @@ async function syncNow(auto){
       return[...m.values()];
     };
     const A=await mk(rm.albums,albums,0),S=await mk(rm.songs,songs,1),G=await mk(rm.galleries,galls,0),I=await mk(rm.images,images,1),F=await mk(rm.files,docs,1);
-    const r=rm.show.ppt,u=ppt&&(ppt.blob||!r)?ppt:r;if(u&&u!==ppt){await dbPut(u);ppt=u}
     const out={
       albums:A.map(({id,k,name,t,cvPath})=>({id,k,name,t,cvPath})),
       songs:S.map(({id,k,album,title,artist,ext,path,t})=>({id,k,album,title,artist,ext,path,t})),
       galleries:G.map(({id,k,name,t})=>({id,k,name,t})),
       images:I.map(({id,k,gal,name,ext,path,t})=>({id,k,gal,name,ext,path,t})),
-      files:F.map(({id,k,name,ext,size,path,t})=>({id,k,name,ext,size,path,t})),
-      show:{ppt:ppt?{id:'ppt',k:'ppt',name:ppt.name,ext:ppt.ext,path:ppt.path}:null}
+      files:F.map(({id,k,name,ext,size,path,t})=>({id,k,name,ext,size,path,t}))
     };
     toast('写入云端…',0);
     await send('library.json',utf8(JSON.stringify(out,null,1)),'update library');
@@ -528,34 +516,17 @@ async function syncNow(auto){
 }
 $('#sync').onclick=()=>syncNow(false);
 
-/* ---------- 全屏放映：图库图片 / PPT ---------- */
-let pm=null,pv=null,imgs=[],ii=0;
-const pLabel=()=>{$('#ppn').textContent='PPT：'+(ppt?ppt.name:'未设置')};
-$('#pm').onclick=()=>{pLabel();$('#pd').showModal()};
-$('#pc').onclick=()=>$('#pd').close();
-$('#ppb').onclick=()=>$('#ppf').click();
-$('#ppf').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(!/\.pptx$/i.test(f.name)){toast('只支持 .pptx，.ppt 请先在 PowerPoint 里另存为 pptx',5000);return}
-  ppt={id:'ppt',k:'ppt',name:f.name,ext:'pptx',path:'',blob:f};await dbPut(ppt);pLabel();touch();
-};
-async function pptBlob(){
-  if(ppt.blob)return ppt.blob;
-  const x=await timed(NODES[sel()][1](cfg,ppt.path));
-  if(x.ms<0||!x.r.ok)throw new Error('云端文件还没生效，过几分钟再试');
-  ppt.blob=await (await fetch(NODES[sel()][1](cfg,ppt.path))).blob();await dbPut(ppt);return ppt.blob;
+/* ---------- 全屏放映图库图片 · 会议模式 · 打开 WPS ---------- */
+let pm=null,imgs=[],ii=0,lastGal=null,meeting=false,wpsMode=false,wl=null,fsMode='',f11Until=0,helperOn=false;
+const IN_APP=location.hostname==='127.0.0.1'&&location.port==='17890';   // 在“会议助手.exe”里打开
+const HELP=IN_APP?'':'http://127.0.0.1:17890';
+async function keepAwake(on){
+  try{if(on){if(!wl)wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){wl=null}
 }
-function loadPptLib(){
-  if(window.pptxPreview)return Promise.resolve();
-  const u=['cdn','fastly','gcore'].map(h=>`https://${h}.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js`);
-  return new Promise((ok,no)=>{const t=i=>{if(i>=u.length)return no(new Error('PPT 组件加载失败，请检查网络'));
-    const e=document.createElement('script');e.src=u[i];e.onload=ok;e.onerror=()=>t(i+1);document.head.append(e)};t(0)});
-}
-async function goFull(){
-  const P=$('#pure');P.hidden=false;keepAwake(true);
-  try{await P.requestFullscreen()}catch(e){}
-  try{navigator.keyboard&&navigator.keyboard.lock(['Escape'])}catch(e){}
-  await new Promise(r=>setTimeout(r,350));      // 等全屏尺寸稳定
+document.addEventListener('visibilitychange',()=>{if(pm&&document.visibilityState==='visible'){wl=null;keepAwake(true)}});
+async function hf(path,ms=2500){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{return await fetch(HELP+path,{signal:c.signal,cache:'no-store'})}finally{clearTimeout(t)}
 }
 function showImg(){
   const r=imgs[ii],el=$('#pimg');el.dataset.t=0;el.dataset.id=r.id;el.src=imgSrc(r);
@@ -565,90 +536,93 @@ $('#pimg').onerror=()=>{
   const r=imgs[ii];if(!r||r.blob)return;const el=$('#pimg'),t=(+el.dataset.t||0)+1;
   if(t<NODES.length){el.dataset.t=t;el.src=imgSrc(r,t)}
 };
+async function goFull(){
+  const P=$('#pure');P.hidden=false;keepAwake(true);
+  let ok=false;
+  if(IN_APP){                                   // 程序里：用窗口全屏（F11），Esc 不会退出全屏
+    f11Until=Date.now()+5000;
+    try{const r=await hf('/full?on=1',6000);ok=(await r.text())==='ok'}catch(e){}
+  }
+  if(ok)fsMode='f11';
+  else{
+    fsMode='api';
+    try{await P.requestFullscreen()}catch(e){}
+    try{navigator.keyboard&&navigator.keyboard.lock(['Escape'])}catch(e){}
+  }
+  await new Promise(r=>setTimeout(r,350));
+}
 async function enterImages(list,start){
   if(!list.length){toast('这个图库还没有图片');return}
-  imgs=list;ii=start||0;pm='img';$('#pw').hidden=true;$('#pimg').hidden=false;
+  imgs=list;ii=start||0;pm='img';$('#pimg').hidden=false;
   await goFull();showImg();
 }
-$('#fs').onclick=()=>enterImages(inG(vw.g),0);
-async function enterPpt(){
-  if(!ppt){toast('请先选择 PPTX 文件');return}
-  try{
-    toast('加载中…',0);const b=await pptBlob();await loadPptLib();$('#pd').close();
-    pm='ppt';$('#pimg').hidden=true;$('#pw').hidden=false;await goFull();
-    const buf=await b.arrayBuffer(),box=$('#pw');
-    const run=async w=>{box.innerHTML='';pv=pptxPreview.init(box,{width:w,height:innerHeight,mode:'slide'});await pv.preview(buf.slice(0))};
-    await run(innerWidth);
-    const sw=box.querySelector('.pptx-preview-slide-wrapper');
-    if(!sw||!sw.offsetHeight)throw new Error('这个 PPT 无法解析（可能是 WPS 或特殊格式）。请在 PowerPoint 里导出为图片，传到“图库”里放映');
-    if(sw.offsetHeight>innerHeight+2)await run(Math.floor(innerWidth*innerHeight/sw.offsetHeight));
-    $('#toast').style.display='none';
-  }catch(e){exitPure();toast('打开失败：'+(e.message||e),9000)}
-}
-$('#p2').onclick=enterPpt;
+$('#fs').onclick=()=>{lastGal=vw.g;enterImages(inG(vw.g),0)};
 function exitPure(){
-  pm=null;pv=null;wpsMode=false;keepAwake(false);$('#wl').hidden=true;$('#pure').hidden=true;$('#pw').innerHTML='';$('#pimg').removeAttribute('src');
-  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  const was=fsMode;pm=null;wpsMode=false;fsMode='';keepAwake(false);
+  $('#wl').hidden=true;$('#pure').hidden=true;$('#pimg').removeAttribute('src');
+  if(was==='f11')hf('/full?on=0',6000).catch(()=>{});
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   try{navigator.keyboard&&navigator.keyboard.unlock()}catch(e){}
 }
 $('#pure').ondblclick=exitPure;
 $('#pure').oncontextmenu=e=>e.preventDefault();
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pm)exitPure()});
-/* 全屏时：拦截所有按键，只放行 空格(只暂停) 和 ↑↓/翻页键 */
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pm&&fsMode==='api'&&!wpsMode)exitPure()});
+/* 全屏时：拦截所有按键，只放行 空格(只暂停)、↑↓/翻页键(换图)、Esc(打开 WPS) */
 ['keydown','keyup','keypress'].forEach(t=>addEventListener(t,e=>{
   if(!pm)return;
+  if(e.code==='F11'&&Date.now()<f11Until)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(t!=='keydown'||e.repeat)return;
   const nx=e.code==='ArrowDown'||e.code==='PageDown',pr=e.code==='ArrowUp'||e.code==='PageUp';
   if(e.code==='Space')pauseOnly();
-  else if(e.code==='Tab')wpsGo();
-  else if(e.code==='Backquote')wpsList();
-  else if(pm==='img'&&(nx||pr)){ii=(ii+(nx?1:-1)+imgs.length)%imgs.length;showImg()}
-  else if(pm==='ppt'&&pv){if(nx)pv.renderNextSlide();else if(pr)pv.renderPreSlide()}
+  else if(e.code==='Escape')openWps();
+  else if(nx||pr){ii=(ii+(nx?1:-1)+imgs.length)%imgs.length;showImg()}
 },true));
 
-/* ---------- 防熄屏 + WPS 助手（可选，仅 Windows） ---------- */
-const HELP='http://127.0.0.1:17890';
-let helperOn=false,wpsMode=false,wl=null;
-async function keepAwake(on){
-  try{if(on){if(!wl)wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){wl=null}
+/* 会议模式：任何时候按 ` 键，全屏显示当前打开的图库 */
+function showGallery(){
+  window.focus();if(pm)return;
+  const id=vw.g||lastGal;let l=id?inG(id):[];
+  if(!l.length){const g=[...galls].sort((x,y)=>y.t-x.t).find(x=>inG(x.id).length);if(g)l=inG(g.id)}   // 没打开过就用最新的有图库
+  if(!l.length){toast('会议模式：请先打开一个有图片的图库（图库 → 点进去）',5000);return}
+  enterImages(l,0);
 }
-document.addEventListener('visibilitychange',()=>{if(pm&&document.visibilityState==='visible'){wl=null;keepAwake(true)}});
-async function hf(path,ms=2500){
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{return await fetch(HELP+path,{signal:c.signal,cache:'no-store'})}finally{clearTimeout(t)}
-}
-async function helperLoop(){
-  try{
-    const r=await hf(`/poll?playing=${au.paused?0:1}&awake=${(pm||wpsMode)?1:0}`,1500);
-    const ev=await r.json();if(!helperOn){helperOn=true;nodeBar()}
-    if(ev.includes('pause'))pauseOnly();
-    setTimeout(helperLoop,500);
-  }catch(e){if(helperOn){helperOn=false;nodeBar()}setTimeout(helperLoop,4000)}
-}
+$('#mt').onclick=()=>{
+  meeting=!meeting;$('#mt').className=meeting?'red':'o';
+  $('#mt').textContent=meeting?'会议模式：开（按 ` 显示图片）':'会议模式：关';
+  if(meeting)toast(IN_APP?'会议模式已开：在任何界面按 ` 键，都会全屏显示当前图库的图片':'会议模式已开（网页版只在本页有效；全局按键请用“会议助手.exe”）',5000);
+};
+addEventListener('keydown',e=>{
+  if(meeting&&!pm&&e.code==='Backquote'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();showGallery()}
+});
+
+/* 打开 WPS（Esc / 按钮） */
 function wlMsg(t){
-  const w=$('#wl');w.dataset.list='';w.innerHTML='<p>'+esc(t)+'</p>';w.hidden=false;
+  const w=$('#wl');w.innerHTML='<p>'+esc(t)+'</p>';w.hidden=false;
   clearTimeout(wlMsg.h);wlMsg.h=setTimeout(()=>w.hidden=true,3500);
 }
-async function wpsGo(q=''){
+async function openWps(){
   try{
-    const r=await hf('/goto'+q,10000);
+    const r=await hf('/wps',10000);
     if(!r.ok)throw new Error(await r.text());
-    wpsMode=true;
-  }catch(e){wlMsg(helperOn?'切换失败：'+(e.message||e):'未检测到 WPS 助手，请先双击运行“启动助手.bat”')}
+    if(pm)wpsMode=true;
+  }catch(e){
+    const m=helperOn?'打开 WPS 失败：'+(e.message||e):'未检测到会议助手，请用“会议助手.exe”打开本页';
+    pm?wlMsg(m):toast(m,5000);
+  }
 }
-async function wpsList(){
-  const w=$('#wl');if(!w.hidden&&w.dataset.list){w.hidden=true;return}
+$('#wb').onclick=openWps;
+
+/* 与“会议助手.exe”通信 */
+async function helperLoop(){
   try{
-    const r=await hf('/list',8000);if(!r.ok)throw new Error(await r.text());
-    const a=(await r.json()).flat();w.dataset.list='1';
-    const btn=x=>{const q=x.kind==='com'?`?app=${encodeURIComponent(x.app)}&idx=${x.idx}`:`?hwnd=${x.hwnd}`;return `<button data-q="${esc(q)}">${esc(x.name)}</button>`};
-    w.innerHTML='<h3>已打开的 WPS 文件（点击切换并全屏）</h3>'+(a.length?a.map(btn).join(''):'<p>没有检测到已打开的 WPS 文件</p>')+'<p class="s">再按 ` 关闭</p>';
-    w.hidden=false;
-  }catch(e){wlMsg('未检测到 WPS 助手，请先双击运行“启动助手.bat”')}
+    const r=await hf(`/poll?playing=${au.paused?0:1}&awake=${(pm||wpsMode)?1:0}&meet=${meeting?1:0}`,1500);
+    const ev=await r.json();if(!helperOn){helperOn=true;nodeBar()}
+    if(ev.includes('pause'))pauseOnly();
+    if(ev.includes('show'))showGallery();
+    setTimeout(helperLoop,250);
+  }catch(e){if(helperOn){helperOn=false;nodeBar()}setTimeout(helperLoop,4000)}
 }
-$('#wl').onclick=e=>{const b=e.target.closest('[data-q]');if(b){$('#wl').hidden=true;wpsGo(b.dataset.q)}};
-$('#wl').ondblclick=e=>e.stopPropagation();
 
 /* ---------- 悬浮小窗 ---------- */
 $('#pip').onclick=async()=>{
@@ -668,7 +642,7 @@ $('#pip').onclick=async()=>{
 /* ---------- 启动：先显示本地内容，再测速，再拉取云端 ---------- */
 (async()=>{
   const all=await dbAll(),by=k=>all.filter(r=>r.k===k);
-  albums=by('a');songs=by('s');galls=by('g');images=by('i');docs=by('f');ppt=by('ppt')[0]||null;
+  albums=by('a');songs=by('s');galls=by('g');images=by('i');docs=by('f');
   render();nodeBar();helperLoop();
   await testNodes();render();
   if(cfg.owner&&cfg.repo&&cfg.api){await pull();if(songs.some(s=>s.blob&&!s.path)||images.some(s=>s.blob&&!s.path)||docs.some(s=>s.blob&&!s.path))touch()}
