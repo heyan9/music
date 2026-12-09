@@ -72,6 +72,18 @@ button.red:hover{background:#c81e22}
 #hd h4{margin:14px 0 4px;color:var(--b)}
 #hd p,#hd li{margin:2px 0;color:#333}
 #hd ul{padding-left:20px;margin:4px 0}
+#ed{position:fixed;inset:0;background:#fff;z-index:150;display:flex}
+#ed[hidden]{display:none}
+#edv{flex:1;min-width:0;background:#eef1f6;display:flex;align-items:center;justify-content:center}
+#edc{box-shadow:0 4px 24px rgba(0,0,0,.18);background:#fff;touch-action:none;cursor:move}
+#edp{width:330px;flex:none;overflow-y:auto;padding:16px 18px;border-left:1px solid var(--l);font-size:14px}
+#edp h3{margin:0 0 6px}#edp h4{margin:16px 0 4px;color:var(--b);font-size:14px}
+#edp select,#edp textarea,#edp input[type=number]{width:100%;padding:6px 8px;border:1px solid #d3d9e3;border-radius:6px;font:inherit}
+#edp input[type=color]{width:100%;height:34px;padding:2px;border:1px solid #d3d9e3;border-radius:6px;background:#fff}
+#edp input[type=range]{width:100%;accent-color:var(--b)}
+#edp .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#edp .row2{display:flex;gap:8px;margin-top:8px}#edp .row2 button{flex:1;padding:6px 8px}
+@media(max-width:700px){#ed{flex-direction:column}#edp{width:auto;max-height:50vh}}
 @media(max-width:700px){#np,#tm{display:none}header{padding:12px 14px}#grid{padding:16px;gap:14px}#bar{padding:8px 14px}#nb{padding:0 14px}}
 </style>
 </head>
@@ -86,6 +98,7 @@ button.red:hover{background:#c81e22}
   <button id="fs" class="red" hidden>全屏放映</button>
   <button id="ren" class="o" hidden>改名</button>
   <button id="cvb" class="o" hidden>换封面</button>
+  <button id="dz" class="o" hidden>绘制背景</button>
   <button id="wb" class="o">打开 WPS</button>
   <button id="mt" class="o">会议模式：关</button>
   <button id="hp" class="o">教程</button>
@@ -108,6 +121,46 @@ button.red:hover{background:#c81e22}
 <div id="toast"></div>
 <div id="pure" hidden><img id="pimg" alt="" hidden><div id="wl" hidden></div></div>
 
+<div id="ed" hidden>
+  <div id="edv"><canvas id="edc"></canvas></div>
+  <div id="edp">
+    <h3>绘制背景</h3>
+    <label>画布比例<select id="ed-ratio"><option value="16:9">16:9 宽屏（1920×1080）</option><option value="4:3">4:3（1600×1200）</option><option value="1:1">1:1 方形</option><option value="9:16">9:16 竖屏</option></select></label>
+    <h4>背景</h4>
+    <label>类型<select data-s="bg" data-k="type"><option value="grad">渐变</option><option value="color">纯色</option></select></label>
+    <div class="g2"><label>颜色 1<input type="color" data-s="bg" data-k="c1"></label><label>颜色 2<input type="color" data-s="bg" data-k="c2"></label></div>
+    <label>渐变角度<input type="range" min="0" max="360" data-s="bg" data-k="ang"></label>
+    <div class="row2"><button class="o" id="ed-bgb">上传背景图</button><button class="o" id="ed-bgx">清除背景图</button></div>
+    <label>背景图压暗<input type="range" min="0" max="0.8" step="0.05" data-s="bg" data-k="dim"></label>
+    <h4>添加内容</h4>
+    <div class="row2"><button id="ed-at">＋ 文字</button><button class="o" id="ed-ar">＋ 色块</button></div>
+    <div id="ed-sel" hidden>
+      <h4>选中的对象（可在画面上拖动）</h4>
+      <div class="tx">
+        <label>文字（可多行）<textarea data-k="text" rows="3"></textarea></label>
+        <label>字体<select data-k="font" id="ed-font"></select></label>
+        <div class="g2"><label>字号<input type="number" min="12" max="800" data-k="size"></label><label>颜色<input type="color" data-k="color"></label></div>
+        <div class="g2"><label>对齐<select data-k="align"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label><label><br><input type="checkbox" data-k="bold"> 加粗</label></div>
+        <label><input type="checkbox" data-k="shadow"> 文字阴影</label>
+      </div>
+      <div class="rc">
+        <div class="g2"><label>颜色<input type="color" data-k="color"></label><label>透明度<input type="range" min="0.1" max="1" step="0.05" data-k="alpha"></label></div>
+        <div class="g2"><label>宽<input type="number" min="10" data-k="w"></label><label>高<input type="number" min="10" data-k="h"></label></div>
+      </div>
+      <div class="row2"><button class="o" id="ed-up">上移一层</button><button class="o" id="ed-del">删除所选</button></div>
+    </div>
+    <h4>字体</h4>
+    <div class="row2"><button class="o" id="ed-fb">上传字体</button><button class="o" id="ed-fx">删除所选字体</button></div>
+    <div class="tip">支持 .ttf .otf .woff .woff2。上传后出现在“字体”下拉里，并会同步到云端。</div>
+    <h4>保存</h4>
+    <label>名称<input type="text" id="ed-name" placeholder="例如：会议封面"></label>
+    <label>加入图库<select id="ed-gal"></select></label>
+    <div class="row"><button class="o" id="ed-dl">下载图片</button><button id="ed-save">保存到图库</button></div>
+    <div class="row"><button class="o" id="ed-x">关闭</button></div>
+  </div>
+  <input type="file" id="ed-bgf" accept="image/*" hidden><input type="file" id="ed-ff" accept=".ttf,.otf,.woff,.woff2" hidden>
+</div>
+
 <dialog id="dg"><h3 style="margin:0">编辑歌曲</h3>
   <label>歌名<input id="e-t" type="text"></label>
   <label>歌手<input id="e-a" type="text"></label>
@@ -116,6 +169,7 @@ button.red:hover{background:#c81e22}
 <dialog id="hd" style="width:min(560px,94vw)"><h3 style="margin:0 0 8px">使用教程</h3><div class="bd">
 <h4>音乐册</h4><ul><li>顶部选“音乐册” → “新建音乐册”起名字 → 点进去 → “上传音乐”。</li><li>每个音乐册会自动生成一张 AI 封面，里面的歌都用这张封面；不满意可点“换封面”。</li><li>点“播放”或任意歌曲，只会在当前音乐册里循环。歌下面有“编辑”（改歌名/歌手）和“删除”。</li><li><b>空格键只会暂停</b>，不会继续播放；要继续请点“播放”。</li></ul>
 <h4>图库与全屏放映</h4><ul><li>选“图库” → 新建图库 → “上传图片”，可一次选很多张。</li><li>点红色“全屏放映”（或点某张图）进入全屏，只显示图片。↑ ↓ 切换，翻页笔也可以。</li><li>全屏后键盘基本全部失效，只有空格（暂停音乐）、↑ ↓ 和 Esc（打开 WPS）可用，<b>双击鼠标退出</b>。</li><li>全屏时会自动阻止电脑熄屏。</li></ul>
+<h4>绘制背景</h4><ul><li>在“图库”页点“绘制背景”：像 PPT 一样排版，可以改背景（渐变/纯色/上传图片）、加文字和色块，在画面上直接拖动位置。</li><li>文字可选字体，也可以“上传字体”（ttf / otf / woff / woff2）；上传的字体会同步到云端，别的电脑也能用。</li><li>排好后点“保存到图库”，就会生成一张图片放进你选的图库，之后可以全屏放映；也可以“下载图片”。</li></ul>
 <h4>会议模式</h4><ul><li>点顶部“会议模式”开启。之后<b>在任何界面（包括 WPS 放映中）按 ` 键</b>（数字 1 左边那个键），都会全屏显示你最近打开的图库的图片。</li><li>全局按键需要用“会议助手.exe”；网页版只在本页有效。开启期间，` 键在其它软件里不能输入。</li></ul>
 <h4>会议助手.exe（Windows）</h4><ul><li>双击“会议助手.exe”即可，网页、WPS 联动、防熄屏都在里面，不用装别的。</li><li>在全屏图片时，<b>单击 Esc</b>：直接打开（切到）WPS；WPS 里正在放映的会优先显示。顶部也有“打开 WPS”按钮。</li><li>在 WPS 里 Esc 照常使用（结束放映等）。要回到全屏图片：开启会议模式后按 <b>`</b>，或用 Alt+Tab 切回。</li><li>WPS 放映时按空格：先暂停音乐（这一下不会翻页），音乐停了之后空格恢复 WPS 原有功能。</li><li>关闭窗口，程序一起退出。</li></ul>
 <h4>文件助手</h4><ul><li>顶部选“文件”，可上传任何文件（最大 60MB），在任何电脑打开网页都能下载。</li><li>把“会议助手.exe”也传到这里，到哪台电脑都能下载。</li></ul>
@@ -143,7 +197,7 @@ const DB=new Promise((ok,no)=>{const r=indexedDB.open('heyanmusic',1);r.onupgrad
 const tx=async(m,f)=>{const d=await DB;return new Promise((ok,no)=>{const t=d.transaction('s',m);const q=f(t.objectStore('s'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
 const dbPut=s=>tx('readwrite',o=>o.put(s)),dbDel=id=>tx('readwrite',o=>o.delete(id)),dbAll=()=>tx('readonly',o=>o.getAll());
 
-let albums=[],songs=[],galls=[],images=[],docs=[];
+let albums=[],songs=[],galls=[],images=[],docs=[],fonts=[];
 let tab='m',vw={m:null,g:null},queue=[],cur=-1;
 const inA=id=>songs.filter(s=>s.album===id).sort((a,b)=>a.t-b.t);
 const inG=id=>images.filter(i=>i.gal===id).sort((a,b)=>a.t-b.t);
@@ -240,7 +294,7 @@ function render(){
   const open=vw[tab],list=tab==='m'?albums:galls;
   let o=open&&list.find(a=>a.id===open);if(open&&!o){vw[tab]=null}
   const p=playing();let html='',n=0;
-  $('#t-m').className=tab==='m'?'on':'';$('#t-f').className=tab==='f'?'on':'';$('#fb').hidden=tab!=='f'||IN_APP;$('#t-g').className=tab==='g'?'on':'';
+  $('#t-m').className=tab==='m'?'on':'';$('#t-f').className=tab==='f'?'on':'';$('#fb').hidden=tab!=='f'||IN_APP;$('#dz').hidden=tab!=='g';$('#t-g').className=tab==='g'?'on':'';
   $('#back').hidden=!o;$('#new').hidden=!!o;$('#up').hidden=!o;$('#ren').hidden=!o;
   $('#fs').hidden=!(o&&tab==='g'&&inG(o.id).length);
   $('#cvb').hidden=!(o&&tab==='m');
@@ -451,7 +505,7 @@ const send=async(path,content,message)=>{
   let r;try{r=await fetch(cfg.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,content,message})})}catch(e){throw netErr()}
   if(!r.ok)throw new Error('上传失败（'+r.status+'）：'+(await r.text()).slice(0,120));
 };
-const norm=r=>Array.isArray(r)?{albums:[],songs:r,galleries:[],images:[],files:[],show:{}}:{albums:r.albums||[],songs:r.songs||[],galleries:r.galleries||[],images:r.images||[],files:r.files||[],show:r.show||{}};
+const norm=r=>Array.isArray(r)?{albums:[],songs:r,galleries:[],images:[],files:[],fonts:[],show:{}}:{albums:r.albums||[],songs:r.songs||[],galleries:r.galleries||[],images:r.images||[],files:r.files||[],fonts:r.fonts||[],show:r.show||{}};
 async function readRemote(fresh){
   if(fresh){
     let r;try{r=await fetch(cfg.api+'?path=library.json')}catch(e){throw netErr()}
@@ -473,7 +527,7 @@ async function pull(){
   const gone=new Set(dels());let add=0;
   const merge=async(rem,loc,ok)=>{for(const x of rem)if(ok(x)&&!gone.has(x.id)&&!loc.find(y=>y.id===x.id)){await dbPut(x);loc.push(x);add++}};
   await merge(rm.albums,albums,()=>1);await merge(rm.songs,songs,x=>x.album);
-  await merge(rm.galleries,galls,()=>1);await merge(rm.images,images,x=>x.gal);await merge(rm.files,docs,()=>1);
+  await merge(rm.galleries,galls,()=>1);await merge(rm.images,images,x=>x.gal);await merge(rm.files,docs,()=>1);await merge(rm.fonts,fonts,()=>1);fonts.forEach(regFont);
   if(add)render();
 }
 let syncing=false,again=false,st;
@@ -490,6 +544,7 @@ async function syncNow(auto){
       ...albums.filter(a=>a.cvBlob&&!a.cvPath).map(a=>[a,`show/cov_${a.id}_${Date.now().toString(36)}.jpg`,'封面 '+a.name,a.cvBlob]),
       ...images.filter(s=>s.blob&&!s.path).map(s=>[s,`show/${s.id}.${s.ext}`,s.name,s.blob]),
       ...docs.filter(s=>s.blob&&!s.path).map(s=>[s,`show/${s.id}.${s.ext}`,s.name,s.blob]),
+      ...fonts.filter(s=>s.blob&&!s.path).map(s=>[s,`show/${s.id}.${s.ext}`,s.name,s.blob]),
     ];
     let n=0;
     for(const[o,path,label,bl]of jobs){toast(`上传 ${++n}/${jobs.length}：${label}`,0);await send(path,await b64(bl),'add '+label);if(o.k==='a')o.cvPath=path;else o.path=path;await dbPut(o)}
@@ -499,13 +554,14 @@ async function syncNow(auto){
       for(const x of m.values())if(!loc.find(y=>y.id===x.id)){await dbPut(x);loc.push(x)}
       return[...m.values()];
     };
-    const A=await mk(rm.albums,albums,0),S=await mk(rm.songs,songs,1),G=await mk(rm.galleries,galls,0),I=await mk(rm.images,images,1),F=await mk(rm.files,docs,1);
+    const A=await mk(rm.albums,albums,0),S=await mk(rm.songs,songs,1),G=await mk(rm.galleries,galls,0),I=await mk(rm.images,images,1),F=await mk(rm.files,docs,1),T=await mk(rm.fonts,fonts,1);
     const out={
       albums:A.map(({id,k,name,t,cvPath})=>({id,k,name,t,cvPath})),
       songs:S.map(({id,k,album,title,artist,ext,path,t})=>({id,k,album,title,artist,ext,path,t})),
       galleries:G.map(({id,k,name,t})=>({id,k,name,t})),
       images:I.map(({id,k,gal,name,ext,path,t})=>({id,k,gal,name,ext,path,t})),
-      files:F.map(({id,k,name,ext,size,path,t})=>({id,k,name,ext,size,path,t}))
+      files:F.map(({id,k,name,ext,size,path,t})=>({id,k,name,ext,size,path,t})),
+      fonts:T.map(({id,k,name,ext,size,path,t})=>({id,k,name,ext,size,path,t}))
     };
     toast('写入云端…',0);
     await send('library.json',utf8(JSON.stringify(out,null,1)),'update library');
@@ -515,6 +571,162 @@ async function syncNow(auto){
   finally{syncing=false;if(again){again=false;touch()}}
 }
 $('#sync').onclick=()=>syncNow(false);
+
+/* ---------- 绘制背景：像 PPT 一样排版，生成图片加入图库 ---------- */
+const fontReady=new Set();
+async function cdnBlob(path){
+  for(let t=0;t<NODES.length;t++){
+    try{const r=await fetch(NODES[(sel()+t)%NODES.length][1](cfg,path));if(r.ok)return await r.blob()}catch(e){}
+  }
+  throw new Error('下载失败');
+}
+async function regFont(f){
+  if(fontReady.has(f.id))return;
+  try{
+    if(!f.blob){f.blob=await cdnBlob(f.path);await dbPut(f)}
+    const ff=new FontFace('F_'+f.id,await f.blob.arrayBuffer());await ff.load();document.fonts.add(ff);fontReady.add(f.id);
+    if(D)redraw();fillFonts();
+  }catch(e){}
+}
+const SYS_FONTS=[['微软雅黑','Microsoft YaHei'],['黑体','SimHei'],['宋体','SimSun'],['楷体','KaiTi'],['仿宋','FangSong'],['Arial','Arial'],['Georgia','Georgia'],['Impact','Impact'],['默认无衬线','sans-serif']];
+const SIZES={'16:9':[1920,1080],'4:3':[1600,1200],'1:1':[1400,1400],'9:16':[1080,1920]};
+let D=null,drag=null;
+const edc=$('#edc'),ectx=edc.getContext('2d');
+function fillFonts(){
+  const el=$('#ed-font'),cur=el.value;
+  el.innerHTML=SYS_FONTS.map(f=>`<option value="${f[1]}">${f[0]}</option>`).join('')
+    +fonts.filter(f=>fontReady.has(f.id)).map(f=>`<option value="F_${f.id}">★ ${esc(f.name)}</option>`).join('');
+  if(cur)el.value=cur;
+}
+function lineH(it){return it.size*1.3}
+function bounds(ctx,it){
+  if(it.type==='rect')return{x:it.x,y:it.y,w:it.w,h:it.h};
+  ctx.font=`${it.bold?'bold ':''}${it.size}px "${it.font}",sans-serif`;
+  const ls=it.text.split('\n'),w=Math.max(20,...ls.map(l=>ctx.measureText(l).width));
+  const x=it.align==='center'?it.x-w/2:it.align==='right'?it.x-w:it.x;
+  return{x,y:it.y,w,h:Math.max(1,ls.length)*lineH(it)};
+}
+function drawDesign(ctx,d,guides){
+  const{w,h,bg}=d;ctx.clearRect(0,0,w,h);
+  if(bg.type==='grad'){
+    const a=bg.ang*Math.PI/180,r=Math.hypot(w,h)/2,g=ctx.createLinearGradient(w/2-Math.cos(a)*r,h/2-Math.sin(a)*r,w/2+Math.cos(a)*r,h/2+Math.sin(a)*r);
+    g.addColorStop(0,bg.c1);g.addColorStop(1,bg.c2);ctx.fillStyle=g;
+  }else ctx.fillStyle=bg.c1;
+  ctx.fillRect(0,0,w,h);
+  if(bg.img){
+    const im=bg.img,k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;
+    ctx.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);
+    if(bg.dim>0){ctx.fillStyle=`rgba(0,0,0,${bg.dim})`;ctx.fillRect(0,0,w,h)}
+  }
+  d.items.forEach(it=>{
+    ctx.save();
+    if(it.type==='rect'){ctx.globalAlpha=it.alpha;ctx.fillStyle=it.color;ctx.fillRect(it.x,it.y,it.w,it.h)}
+    else{
+      ctx.font=`${it.bold?'bold ':''}${it.size}px "${it.font}",sans-serif`;ctx.fillStyle=it.color;
+      ctx.textBaseline='top';ctx.textAlign=it.align;
+      if(it.shadow){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=it.size*.15;ctx.shadowOffsetY=it.size*.04}
+      it.text.split('\n').forEach((l,i)=>ctx.fillText(l,it.x,it.y+i*lineH(it)));
+    }
+    ctx.restore();
+  });
+  if(guides&&d.sel>=0&&d.items[d.sel]){
+    const b=bounds(ctx,d.items[d.sel]);
+    ctx.save();ctx.strokeStyle='#0066ff';ctx.lineWidth=Math.max(3,w/400);ctx.setLineDash([14,10]);ctx.strokeRect(b.x-6,b.y-6,b.w+12,b.h+12);ctx.restore();
+  }
+}
+const redraw=()=>D&&drawDesign(ectx,D,true);
+function fitCanvas(){
+  edc.width=D.w;edc.height=D.h;const box=$('#edv');
+  const k=Math.min((box.clientWidth-40)/D.w,(box.clientHeight-40)/D.h);
+  edc.style.width=D.w*k+'px';edc.style.height=D.h*k+'px';redraw();
+}
+addEventListener('resize',()=>{if(D&&!$('#ed').hidden)fitCanvas()});
+function syncPanel(){
+  const it=D.items[D.sel],box=$('#ed-sel');box.hidden=!it;if(!it)return;
+  box.querySelector('.tx').hidden=it.type!=='text';box.querySelector('.rc').hidden=it.type!=='rect';
+  box.querySelectorAll('[data-k]').forEach(el=>{
+    if(el.closest('.tx')&&it.type!=='text'||el.closest('.rc')&&it.type!=='rect')return;
+    const v=it[el.dataset.k];if(v===undefined)return;
+    if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+  });
+}
+function syncBg(){$('#edp').querySelectorAll('[data-s="bg"]').forEach(el=>el.value=D.bg[el.dataset.k])}
+function openEd(){
+  D={w:1920,h:1080,sel:-1,bg:{type:'grad',c1:'#0a5cff',c2:'#06255e',ang:135,dim:0.3,img:null},items:[
+    {type:'text',text:'会议主题',x:960,y:400,size:140,color:'#ffffff',font:'Microsoft YaHei',bold:true,align:'center',shadow:true},
+    {type:'text',text:'副标题 · 时间 · 单位',x:960,y:620,size:56,color:'#d6e4ff',font:'Microsoft YaHei',bold:false,align:'center',shadow:false}]};
+  $('#ed-ratio').value='16:9';$('#ed-name').value='';
+  const gid=vw.g||lastGal||(galls[0]&&galls[0].id);
+  $('#ed-gal').innerHTML=galls.map(g=>`<option value="${g.id}"${g.id===gid?' selected':''}>${esc(g.name)}</option>`).join('')||'<option value="">（请先新建一个图库）</option>';
+  $('#ed').hidden=false;fillFonts();syncBg();syncPanel();fitCanvas();
+}
+$('#dz').onclick=openEd;
+$('#ed-x').onclick=()=>{$('#ed').hidden=true;D=null};
+$('#ed-ratio').onchange=e=>{[D.w,D.h]=SIZES[e.target.value];fitCanvas()};
+$('#edp').addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k;if(!k||!D)return;
+  const v=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?+el.value:el.value;
+  if(el.dataset.s==='bg')D.bg[k]=v;else{const it=D.items[D.sel];if(it)it[k]=v}
+  redraw();
+});
+$('#ed-at').onclick=()=>{D.items.push({type:'text',text:'新文字',x:D.w/2,y:D.h/2,size:90,color:'#ffffff',font:'Microsoft YaHei',bold:false,align:'center',shadow:false});D.sel=D.items.length-1;syncPanel();redraw()};
+$('#ed-ar').onclick=()=>{D.items.push({type:'rect',x:D.w*.2,y:D.h*.75,w:D.w*.6,h:8,color:'#ffffff',alpha:0.8});D.sel=D.items.length-1;syncPanel();redraw()};
+$('#ed-del').onclick=()=>{if(D.sel>=0){D.items.splice(D.sel,1);D.sel=-1;syncPanel();redraw()}};
+$('#ed-up').onclick=()=>{const i=D.sel;if(i>=0&&i<D.items.length-1){[D.items[i],D.items[i+1]]=[D.items[i+1],D.items[i]];D.sel=i+1;redraw()}};
+addEventListener('keydown',e=>{
+  if(D&&!$('#ed').hidden&&e.key==='Delete'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))$('#ed-del').click();
+});
+$('#ed-bgb').onclick=()=>$('#ed-bgf').click();
+$('#ed-bgf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const im=new Image();im.src=URL.createObjectURL(f);
+  try{await im.decode();D.bg.img=im;redraw()}catch(x){toast('这张图片打不开')}
+};
+$('#ed-bgx').onclick=()=>{D.bg.img=null;redraw()};
+/* 画面上选中 / 拖动 */
+const epos=e=>{const r=edc.getBoundingClientRect();return[(e.clientX-r.left)*edc.width/r.width,(e.clientY-r.top)*edc.height/r.height]};
+edc.onpointerdown=e=>{
+  const[x,y]=epos(e);let hit=-1;
+  for(let i=D.items.length-1;i>=0;i--){const b=bounds(ectx,D.items[i]);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){hit=i;break}}
+  D.sel=hit;if(hit>=0){const it=D.items[hit];drag={dx:x-it.x,dy:y-it.y};edc.setPointerCapture(e.pointerId)}
+  syncPanel();redraw();
+};
+edc.onpointermove=e=>{if(!drag)return;const[x,y]=epos(e),it=D.items[D.sel];it.x=Math.round(x-drag.dx);it.y=Math.round(y-drag.dy);redraw()};
+edc.onpointerup=()=>drag=null;
+/* 字体上传 / 删除 */
+$('#ed-fb').onclick=()=>$('#ed-ff').click();
+$('#ed-ff').onchange=async e=>{
+  for(const f of e.target.files){
+    if(f.size>40e6){toast('“'+f.name+'”超过 40MB，已跳过',4000);continue}
+    const ext=(f.name.match(/\.(ttf|otf|woff2?)$/i)||[])[1];if(!ext){toast('只支持 ttf / otf / woff / woff2');continue}
+    const r={id:uid('t'),k:'t',name:f.name.replace(/\.[^.]+$/,''),ext:ext.toLowerCase(),size:f.size,t:Date.now(),path:'',blob:f};
+    await dbPut(r);fonts.push(r);await regFont(r);
+    if(fontReady.has(r.id)){const it=D.items[D.sel];if(it&&it.type==='text'){it.font='F_'+r.id;syncPanel()}redraw();toast('字体“'+r.name+'”已添加');touch()}
+    else{fonts=fonts.filter(x=>x!==r);await dbDel(r.id);toast('这个字体文件无法使用')}
+  }
+  e.target.value='';fillFonts();syncPanel();
+};
+$('#ed-fx').onclick=async()=>{
+  const v=$('#ed-font').value;if(!v.startsWith('F_')){toast('请先在“字体”下拉里选中一个上传的字体（带 ★）');return}
+  const f=fonts.find(x=>'F_'+x.id===v);if(!f||!confirm('删除字体“'+f.name+'”？'))return;
+  await dbDel(f.id);localStorage.dels=JSON.stringify([...dels(),f.id]);fonts=fonts.filter(x=>x!==f);
+  D.items.forEach(it=>{if(it.font===v)it.font='Microsoft YaHei'});fillFonts();syncPanel();redraw();touch();
+};
+/* 导出 */
+async function renderBlob(){
+  const c=document.createElement('canvas');c.width=D.w;c.height=D.h;drawDesign(c.getContext('2d'),D,false);
+  const jpg=!!D.bg.img;
+  return{blob:await new Promise(r=>c.toBlob(r,jpg?'image/jpeg':'image/png',0.92)),ext:jpg?'jpg':'png'};
+}
+const edName=()=>($('#ed-name').value.trim()||'设计 '+new Date().toLocaleString().replace(/[\/:\s]/g,'-'));
+$('#ed-dl').onclick=async()=>{const{blob,ext}=await renderBlob();saveBlob(blob,edName()+'.'+ext)};
+$('#ed-save').onclick=async()=>{
+  const gid=$('#ed-gal').value;if(!gid){toast('请先在“图库”里新建一个图库');return}
+  const{blob,ext}=await renderBlob();
+  const r={id:uid('i'),k:'i',gal:gid,t:Date.now(),name:edName(),ext,path:'',blob};
+  await dbPut(r);images.push(r);lastGal=gid;render();touch();
+  const g=galls.find(x=>x.id===gid);toast('已加入图库“'+(g?g.name:'')+'”');
+};
 
 /* ---------- 全屏放映图库图片 · 会议模式 · 打开 WPS ---------- */
 let pm=null,imgs=[],ii=0,lastGal=null,meeting=false,wpsMode=false,wl=null,fsMode='',f11Until=0,helperOn=false;
@@ -642,7 +854,8 @@ $('#pip').onclick=async()=>{
 /* ---------- 启动：先显示本地内容，再测速，再拉取云端 ---------- */
 (async()=>{
   const all=await dbAll(),by=k=>all.filter(r=>r.k===k);
-  albums=by('a');songs=by('s');galls=by('g');images=by('i');docs=by('f');
+  albums=by('a');songs=by('s');galls=by('g');images=by('i');docs=by('f');fonts=by('t');
+  fonts.forEach(regFont);
   render();nodeBar();helperLoop();
   await testNodes();render();
   if(cfg.owner&&cfg.repo&&cfg.api){await pull();if(songs.some(s=>s.blob&&!s.path)||images.some(s=>s.blob&&!s.path)||docs.some(s=>s.blob&&!s.path))touch()}
