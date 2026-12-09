@@ -49,6 +49,12 @@
   }
  ],
  "show": {
-  "ppt": null
+  "ppt": {
+   "id": "ppt",
+   "k": "ppt",
+   "name": "会标.pptx",
+   "ext": "pptx",
+   "path": "show/ppt.pptx"
+  }
  }
 }
