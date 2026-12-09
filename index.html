@@ -55,9 +55,22 @@ input[type=text]{width:100%;padding:8px 10px;border:1px solid #d3d9e3;border-rad
 .r2 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g)}
 #pure{position:fixed;inset:0;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #pure[hidden]{display:none}
-#pimg{max-width:100%;max-height:100%;object-fit:contain}
+#pimg{width:100%;height:100%;object-fit:contain}
+#pw[hidden]{display:none}
 #pw{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 #pw [style*="z-index: 100"]{display:none!important}
+button.red{background:#e5252a;color:#fff;font-weight:600;border:0}
+button.red:hover{background:#c81e22}
+#wl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,20,.94);color:#fff;padding:20px 24px;border-radius:10px;max-width:80vw;max-height:70vh;overflow:auto;z-index:210;min-width:300px}
+#wl[hidden]{display:none}
+#wl h3{margin:0 0 10px;font-size:16px}
+#wl button{display:block;width:100%;text-align:left;margin:6px 0}
+#wl p{margin:6px 0}
+#wl .s{font-size:12px;color:#aab}
+#hd .bd{max-height:60vh;overflow:auto;font-size:14px}
+#hd h4{margin:14px 0 4px;color:var(--b)}
+#hd p,#hd li{margin:2px 0;color:#333}
+#hd ul{padding-left:20px;margin:4px 0}
 @media(max-width:700px){#np,#tm{display:none}header{padding:12px 14px}#grid{padding:16px;gap:14px}#bar{padding:8px 14px}#nb{padding:0 14px}}
 </style>
 </head>
@@ -69,9 +82,11 @@ input[type=text]{width:100%;padding:8px 10px;border:1px solid #d3d9e3;border-rad
   <span class="sp"></span>
   <button id="new">新建音乐册</button>
   <button id="up" hidden>上传音乐</button>
-  <button id="fs" hidden>全屏放映</button>
+  <button id="fs" class="red" hidden>全屏放映</button>
   <button id="ren" class="o" hidden>改名</button>
+  <button id="cvb" class="o" hidden>换封面</button>
   <button id="pm" class="o">放映 PPT</button>
+  <button id="hp" class="o">教程</button>
   <button id="sync" class="o">同步</button>
   <input id="file" type="file" accept="audio/*,.mp3,.wav,.wma,.flac,.m4a,.ogg" multiple hidden>
   <input id="imf" type="file" accept="image/*" multiple hidden>
@@ -89,17 +104,24 @@ input[type=text]{width:100%;padding:8px 10px;border:1px solid #d3d9e3;border-rad
 </div>
 <div id="nb"></div>
 <div id="toast"></div>
-<div id="pure" hidden><img id="pimg" alt="" hidden><div id="pw" hidden></div></div>
+<div id="pure" hidden><img id="pimg" alt="" hidden><div id="pw" hidden></div><div id="wl" hidden></div></div>
 
 <dialog id="dg"><h3 style="margin:0">编辑歌曲</h3>
   <label>歌名<input id="e-t" type="text"></label>
   <label>歌手<input id="e-a" type="text"></label>
-  <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="e-c" checked>按新名字重新查找封面</label>
   <div class="row"><button class="o" id="e-x">取消</button><button id="e-s">保存</button></div></dialog>
 <dialog id="pd"><h3 style="margin:0">放映 PPT</h3>
   <div class="r2"><span id="ppn"></span><button class="o" id="ppb">选择 PPTX</button></div>
   <div class="tip">全屏后键盘全部失效，只有鼠标双击能退出；空格仍可暂停音乐；↑ ↓ 或翻页笔可翻页。只支持 .pptx。若显示不完整，请在 PowerPoint 里“导出 → 另存为图片（所有幻灯片）”，把图片传到“图库”里放映，效果和原稿完全一致。</div>
-  <div class="row"><button class="o" id="pc">关闭</button><button id="p2">全屏放映</button></div></dialog>
+  <div class="row"><button class="o" id="pc">关闭</button><button id="p2" class="red">全屏放映</button></div></dialog>
+
+<dialog id="hd" style="width:min(560px,94vw)"><h3 style="margin:0 0 8px">使用教程</h3><div class="bd">
+<h4>音乐册</h4><ul><li>顶部选“音乐册” → “新建音乐册”起名字 → 点进去 → “上传音乐”。</li><li>每个音乐册会自动生成一张 AI 封面，里面的歌都用这张封面；不满意可点“换封面”。</li><li>点“播放”或任意歌曲，只会在当前音乐册里循环。歌下面有“编辑”（改歌名/歌手）和“删除”。</li><li><b>空格键只会暂停</b>，不会继续播放；要继续请点“播放”。</li></ul>
+<h4>图库与全屏放映</h4><ul><li>选“图库” → 新建图库 → “上传图片”，可一次选很多张。</li><li>点红色“全屏放映”（或点某张图）进入全屏，只显示图片。↑ ↓ 切换，翻页笔也可以。</li><li>全屏后键盘基本全部失效，只有空格（暂停音乐）和 ↑ ↓ 可用，<b>双击鼠标退出</b>。</li><li>全屏时会自动阻止电脑熄屏。</li></ul>
+<h4>PPT</h4><ul><li>“放映 PPT”可选 .pptx 在网页里放映，但网页渲染不如 WPS 精确（字体、对齐可能有差异）。</li><li>想要原样效果：用下面的 WPS 助手，或在 WPS 里导出为图片传到图库。</li></ul>
+<h4>WPS 助手（可选，仅 Windows）</h4><ul><li>双击“启动助手.bat”，保持黑色窗口打开。页面最下面显示“WPS 助手：已连接”即可。</li><li>在全屏图片/PPT 时按 <b>Tab</b>：切换到 WPS 里正在用的那份 PPT 并全屏放映。</li><li>按 <b>`</b>（数字 1 左边那个键）：列出 WPS 里所有已打开的文件，点一个就切过去并全屏放映。</li><li>WPS 放映时按空格：先暂停网页音乐（这一下不会翻页），音乐停了之后空格恢复 WPS 原有功能。</li></ul>
+<h4>同步与加速</h4><ul><li>上传、改名、删除后约 3 秒会自动同步到 GitHub，别的电脑打开网页就能看到。</li><li>页面最下面显示各加速节点和延迟，默认自动选最快，也可手动点选；“上传通道”显示同步服务是否可用。</li></ul>
+</div><div class="row"><button id="hc">知道了</button></div></dialog>
 
 <script>
 /* ====== 部署前只改这里（不需要 Token） ====== */
@@ -149,7 +171,8 @@ function nodeBar(){
     +`<button class="nc${mode==='auto'?' on':''}" data-n="auto">自动（最快：${esc(NODES[b][0])}）</button>`
     +NODES.map((n,i)=>`<button class="nc${mode!=='auto'&&+mode===i?' on':''}" data-n="${i}">${esc(n[0])}<i class="${lat[i]===null?'':cls(lat[i])}">${ms(lat[i])}</i></button>`).join('')
     +`<button class="nc" data-n="t">重新测速</button>`
-    +`<span title="${esc(wmsg)}">｜上传通道 <b class="${wlat===null?'':wlat<0?'bad':cls(wlat)}">${wlat===null?'检测中…':wlat<0?'不可用（'+esc(wmsg)+'）':wlat+'ms'}</b></span>`;
+    +`<span title="${esc(wmsg)}">｜上传通道 <b class="${wlat===null?'':wlat<0?'bad':cls(wlat)}">${wlat===null?'检测中…':wlat<0?'不可用（'+esc(wmsg)+'）':wlat+'ms'}</b></span>`
+    +`<span>｜WPS 助手 <b class="${helperOn?'ok':''}">${helperOn?'已连接':'未启动'}</b></span>`;
 }
 $('#nb').onclick=e=>{
   const b=e.target.closest('[data-n]');if(!b)return;const v=b.dataset.n;
@@ -186,6 +209,33 @@ function imgErr(el){
   const r=images.find(x=>x.id===el.dataset.id);if(!r||r.blob)return;
   const t=(+el.dataset.t||0)+1;if(t>=NODES.length)return el.remove();el.dataset.t=t;el.src=imgSrc(r,t);
 }
+const covUrls=new Map();
+function albumCover(a,t=0){
+  if(a.cvBlob){let u=covUrls.get(a.id);if(!u){u=URL.createObjectURL(a.cvBlob);covUrls.set(a.id,u)}return u}
+  return a.cvPath?NODES[(sel()+t)%NODES.length][1](cfg,a.cvPath):'';
+}
+const acv=a=>{const u=albumCover(a);return u?`<img src="${esc(u)}" alt="" onerror="this.remove()">`:''};
+function artCover(name){
+  return new Promise(ok=>{
+    const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+    let s=[...name].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);const rnd=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+    const h=210+rnd()*40,g=x.createLinearGradient(0,0,512,512);
+    g.addColorStop(0,`hsl(${h},85%,62%)`);g.addColorStop(1,`hsl(${h+30},80%,38%)`);x.fillStyle=g;x.fillRect(0,0,512,512);
+    for(let i=0;i<9;i++){x.beginPath();x.arc(rnd()*512,rnd()*512,40+rnd()*130,0,7);x.fillStyle=`hsla(${h+rnd()*60},90%,${60+rnd()*25}%,.18)`;x.fill()}
+    c.toBlob(ok,'image/jpeg',.85);
+  });
+}
+async function aiCover(name){
+  const prompt=encodeURIComponent(name+', abstract music album cover art, vivid colors, artistic, no text, no letters');
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),30000);
+    const r=await fetch(`https://image.pollinations.ai/prompt/${prompt}?width=512&height=512&nologo=true&seed=${Math.floor(Math.random()*1e6)}`,{signal:c.signal});
+    const b=await r.blob();if(!r.ok||!/^image\//.test(b.type))throw 0;return b;
+  }catch(e){return artCover(name)}      // AI 服务连不上时，用本地生成的艺术封面兜底
+}
+async function genCover(a){
+  const b=await aiCover(a.name);a.cvBlob=b;a.cvPath='';covUrls.delete(a.id);await dbPut(a);render();touch();
+}
 const thumb=r=>`<img loading="lazy" src="${esc(imgSrc(r))}" data-id="${r.id}" onerror="imgErr(this)" alt="" referrerpolicy="no-referrer">`;
 function render(){
   const open=vw[tab],list=tab==='m'?albums:galls;
@@ -194,18 +244,19 @@ function render(){
   $('#t-m').className=tab==='m'?'on':'';$('#t-g').className=tab==='g'?'on':'';
   $('#back').hidden=!o;$('#new').hidden=!!o;$('#up').hidden=!o;$('#ren').hidden=!o;
   $('#fs').hidden=!(o&&tab==='g'&&inG(o.id).length);
+  $('#cvb').hidden=!(o&&tab==='m');
   $('#new').textContent=tab==='m'?'新建音乐册':'新建图库';
   $('#up').textContent=tab==='m'?'上传音乐':'上传图片';
   $('#ttl').textContent=o?o.name:'何岩音乐册';
   if(tab==='m'&&!o){
     const l=[...albums].sort((a,b)=>a.t-b.t);n=l.length;
-    html=l.map(a=>{const ss=inA(a.id),c=ss.find(s=>s.cover);
-      return `<div class="c${p&&p.album===a.id?' on':''}" data-a="${a.id}"><div class="cv" style="background:${grad(a.name)}">${esc([...a.name][0]||'册')}${c?`<img src="${esc(c.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
+    html=l.map(a=>{const ss=inA(a.id);
+      return `<div class="c${p&&p.album===a.id?' on':''}" data-a="${a.id}"><div class="cv" style="background:${grad(a.name)}">${esc([...a.name][0]||'册')}${acv(a)}</div>
       <div class="n">${esc(a.name)}</div><div class="a">${ss.length} 首</div><div class="ac"><button class="lk" data-da="${a.id}">删除</button></div></div>`}).join('');
     $('#empty').textContent='还没有音乐册。点击“新建音乐册”，取个名字，再往里面上传音乐。';
   }else if(tab==='m'){
     const ss=inA(o.id);n=ss.length;
-    html=ss.map(s=>`<div class="c${p&&p.id===s.id?' on':''}${s.path?'':' pend'}" data-s="${s.id}"><div class="cv" style="background:${grad(s.title)}">${esc([...s.title][0]||'♪')}${s.cover?`<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
+    html=ss.map(s=>`<div class="c${p&&p.id===s.id?' on':''}${s.path?'':' pend'}" data-s="${s.id}"><div class="cv" style="background:${grad(s.title)}">${esc([...s.title][0]||'♪')}${acv(o)}</div>
       <div class="n">${esc(s.title)}</div><div class="a">${esc(s.artist||'未知歌手')}</div>
       <div class="ac"><button class="lk" data-es="${s.id}">编辑</button><button class="lk" data-ds="${s.id}">删除</button></div></div>`).join('');
     $('#empty').textContent='这个音乐册还是空的。点击“上传音乐”添加歌曲。';
@@ -236,11 +287,13 @@ $('#grid').onclick=e=>{
   if(k=t.closest('[data-i]'))return enterImages(inG(vw.g),+k.dataset.i);
   if(k=t.closest('[data-s]')){const ss=inA(vw.m);playQueue(ss,ss.findIndex(s=>s.id===k.dataset.s))}
 };
+$('#cvb').onclick=()=>{const a=albums.find(x=>x.id===vw.m);toast('正在生成新封面…');genCover(a)};
+$('#hp').onclick=()=>$('#hd').showModal();$('#hc').onclick=()=>$('#hd').close();
 $('#back').onclick=()=>{vw[tab]=null;render()};
 $('#new').onclick=async()=>{
   const name=(prompt(tab==='m'?'给音乐册取个名字':'给图库取个名字')||'').trim();if(!name)return;
   const a={id:uid(tab==='m'?'a':'g'),k:tab==='m'?'a':'g',name,t:Date.now()};
-  await dbPut(a);(tab==='m'?albums:galls).push(a);vw[tab]=a.id;render();touch();
+  await dbPut(a);(tab==='m'?albums:galls).push(a);vw[tab]=a.id;render();touch();if(tab==='m'){toast('正在为音乐册生成 AI 封面…');genCover(a)}
 };
 $('#ren').onclick=async()=>{
   const a=(tab==='m'?albums:galls).find(x=>x.id===vw[tab]),name=(prompt('新名字',a.name)||'').trim();
@@ -278,9 +331,8 @@ $('#file').onchange=async e=>{
     const ext=(f.name.match(/\.([^.]+)$/)||[,'mp3'])[1].toLowerCase();
     const s={id:uid('s'),k:'s',album:aid,t:Date.now(),title:m.length>1?m.slice(1).join(' - '):base,artist:m.length>1?m[0]:'',cover:'',ext,path:'',blob:f};
     await dbPut(s);songs.push(s);render();
-    findCover(s.title,s.artist).then(async u=>{if(u){s.cover=u;await dbPut(s);render();touch()}});
   }
-  e.target.value='';toast('已添加，正在自动查找封面…');touch();
+  e.target.value='';toast('已添加');touch();
 };
 $('#imf').onchange=async e=>{
   const gid=vw.g;let n=0;
@@ -291,21 +343,12 @@ $('#imf').onchange=async e=>{
   }
   e.target.value='';render();toast('已添加 '+n+' 张图片');touch();
 };
-async function findCover(title,artist){
-  try{
-    const c=new AbortController();setTimeout(()=>c.abort(),7000);
-    const q=encodeURIComponent((artist+' '+title).trim());
-    const r=await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=1&country=cn&term=${q}`,{signal:c.signal});
-    const x=(await r.json()).results[0];return x?x.artworkUrl100.replace('100x100','600x600'):'';
-  }catch(e){return''}
-}
 let editing=null;
-function editSong(id){editing=songs.find(x=>x.id===id);$('#e-t').value=editing.title;$('#e-a').value=editing.artist||'';$('#e-c').checked=true;$('#dg').showModal()}
+function editSong(id){editing=songs.find(x=>x.id===id);$('#e-t').value=editing.title;$('#e-a').value=editing.artist||'';$('#dg').showModal()}
 $('#e-x').onclick=()=>$('#dg').close();
 $('#e-s').onclick=async()=>{
   const s=editing,t=$('#e-t').value.trim();if(!t)return;
   s.title=t;s.artist=$('#e-a').value.trim();$('#dg').close();await dbPut(s);render();touch();
-  if($('#e-c').checked){const u=await findCover(s.title,s.artist);if(u){s.cover=u;await dbPut(s);render();touch()}}
 };
 
 /* ---------- 播放（只在当前音乐册里循环） ---------- */
@@ -353,7 +396,7 @@ addEventListener('keyup',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(documen
 function meta(s){
   if(!('mediaSession' in navigator))return;
   const al=albums.find(a=>a.id===s.album);
-  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',album:al?al.name:'何岩音乐册',artwork:s.cover?[{src:s.cover,sizes:'512x512'}]:[]});
+  navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist||'',album:al?al.name:'何岩音乐册',artwork:(al&&albumCover(al))?[{src:albumCover(al),sizes:'512x512'}]:[]});
 }
 if('mediaSession' in navigator){
   const m=navigator.mediaSession;
@@ -406,10 +449,11 @@ async function syncNow(auto){
     const rm=await readRemote(true),gone=new Set(dels());
     const jobs=[
       ...songs.filter(s=>s.blob&&!s.path).map(s=>[s,`music/${s.id}.${s.ext}`,s.title]),
+      ...albums.filter(a=>a.cvBlob&&!a.cvPath).map(a=>[a,`show/cov_${a.id}_${Date.now().toString(36)}.jpg`,'封面 '+a.name]),
       ...images.filter(s=>s.blob&&!s.path).map(s=>[s,`show/${s.id}.${s.ext}`,s.name]),
       ...(ppt&&ppt.blob&&!ppt.path?[[ppt,'show/ppt.pptx',ppt.name]]:[])];
     let n=0;
-    for(const[o,path,label]of jobs){toast(`上传 ${++n}/${jobs.length}：${label}`,0);await send(path,await b64(o.blob),'add '+label);o.path=path;await dbPut(o)}
+    for(const[o,path,label]of jobs){toast(`上传 ${++n}/${jobs.length}：${label}`,0);await send(path,await b64(o.blob),'add '+label);if(o.k==='a')o.cvPath=path;else o.path=path;await dbPut(o)}
     const mk=async(rem,loc,needPath)=>{
       const m=new Map();rem.forEach(x=>{if(!gone.has(x.id))m.set(x.id,x)});
       loc.forEach(x=>{if(!needPath||x.path)m.set(x.id,x)});
@@ -419,8 +463,8 @@ async function syncNow(auto){
     const A=await mk(rm.albums,albums,0),S=await mk(rm.songs,songs,1),G=await mk(rm.galleries,galls,0),I=await mk(rm.images,images,1);
     const r=rm.show.ppt,u=ppt&&(ppt.blob||!r)?ppt:r;if(u&&u!==ppt){await dbPut(u);ppt=u}
     const out={
-      albums:A.map(({id,k,name,t})=>({id,k,name,t})),
-      songs:S.map(({id,k,album,title,artist,cover,ext,path,t})=>({id,k,album,title,artist,cover,ext,path,t})),
+      albums:A.map(({id,k,name,t,cvPath})=>({id,k,name,t,cvPath})),
+      songs:S.map(({id,k,album,title,artist,ext,path,t})=>({id,k,album,title,artist,ext,path,t})),
       galleries:G.map(({id,k,name,t})=>({id,k,name,t})),
       images:I.map(({id,k,gal,name,ext,path,t})=>({id,k,gal,name,ext,path,t})),
       show:{ppt:ppt?{id:'ppt',k:'ppt',name:ppt.name,ext:ppt.ext,path:ppt.path}:null}
@@ -458,7 +502,7 @@ function loadPptLib(){
     const e=document.createElement('script');e.src=u[i];e.onload=ok;e.onerror=()=>t(i+1);document.head.append(e)};t(0)});
 }
 async function goFull(){
-  const P=$('#pure');P.hidden=false;
+  const P=$('#pure');P.hidden=false;keepAwake(true);
   try{await P.requestFullscreen()}catch(e){}
   try{navigator.keyboard&&navigator.keyboard.lock(['Escape'])}catch(e){}
   await new Promise(r=>setTimeout(r,350));      // 等全屏尺寸稳定
@@ -493,7 +537,7 @@ async function enterPpt(){
 }
 $('#p2').onclick=enterPpt;
 function exitPure(){
-  pm=null;pv=null;$('#pure').hidden=true;$('#pw').innerHTML='';$('#pimg').removeAttribute('src');
+  pm=null;pv=null;wpsMode=false;keepAwake(false);$('#wl').hidden=true;$('#pure').hidden=true;$('#pw').innerHTML='';$('#pimg').removeAttribute('src');
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   try{navigator.keyboard&&navigator.keyboard.unlock()}catch(e){}
 }
@@ -507,9 +551,54 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
   if(t!=='keydown'||e.repeat)return;
   const nx=e.code==='ArrowDown'||e.code==='PageDown',pr=e.code==='ArrowUp'||e.code==='PageUp';
   if(e.code==='Space')pauseOnly();
+  else if(e.code==='Tab')wpsGo();
+  else if(e.code==='Backquote')wpsList();
   else if(pm==='img'&&(nx||pr)){ii=(ii+(nx?1:-1)+imgs.length)%imgs.length;showImg()}
   else if(pm==='ppt'&&pv){if(nx)pv.renderNextSlide();else if(pr)pv.renderPreSlide()}
 },true));
+
+/* ---------- 防熄屏 + WPS 助手（可选，仅 Windows） ---------- */
+const HELP='http://127.0.0.1:17890';
+let helperOn=false,wpsMode=false,wl=null;
+async function keepAwake(on){
+  try{if(on){if(!wl)wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){wl=null}
+}
+document.addEventListener('visibilitychange',()=>{if(pm&&document.visibilityState==='visible'){wl=null;keepAwake(true)}});
+async function hf(path,ms=2500){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{return await fetch(HELP+path,{signal:c.signal,cache:'no-store'})}finally{clearTimeout(t)}
+}
+async function helperLoop(){
+  try{
+    const r=await hf(`/poll?playing=${au.paused?0:1}&awake=${(pm||wpsMode)?1:0}`,1500);
+    const ev=await r.json();if(!helperOn){helperOn=true;nodeBar()}
+    if(ev.includes('pause'))pauseOnly();
+    setTimeout(helperLoop,500);
+  }catch(e){if(helperOn){helperOn=false;nodeBar()}setTimeout(helperLoop,4000)}
+}
+function wlMsg(t){
+  const w=$('#wl');w.dataset.list='';w.innerHTML='<p>'+esc(t)+'</p>';w.hidden=false;
+  clearTimeout(wlMsg.h);wlMsg.h=setTimeout(()=>w.hidden=true,3500);
+}
+async function wpsGo(q=''){
+  try{
+    const r=await hf('/goto'+q,10000);
+    if(!r.ok)throw new Error(await r.text());
+    wpsMode=true;
+  }catch(e){wlMsg(helperOn?'切换失败：'+(e.message||e):'未检测到 WPS 助手，请先双击运行“启动助手.bat”')}
+}
+async function wpsList(){
+  const w=$('#wl');if(!w.hidden&&w.dataset.list){w.hidden=true;return}
+  try{
+    const r=await hf('/list',8000);if(!r.ok)throw new Error(await r.text());
+    const a=await r.json();w.dataset.list='1';
+    const btn=x=>{const q=x.kind==='com'?`?app=${encodeURIComponent(x.app)}&idx=${x.idx}`:`?hwnd=${x.hwnd}`;return `<button data-q="${esc(q)}">${esc(x.name)}</button>`};
+    w.innerHTML='<h3>已打开的 WPS 文件（点击切换并全屏）</h3>'+(a.length?a.map(btn).join(''):'<p>没有检测到已打开的 WPS 文件</p>')+'<p class="s">再按 ` 关闭</p>';
+    w.hidden=false;
+  }catch(e){wlMsg('未检测到 WPS 助手，请先双击运行“启动助手.bat”')}
+}
+$('#wl').onclick=e=>{const b=e.target.closest('[data-q]');if(b){$('#wl').hidden=true;wpsGo(b.dataset.q)}};
+$('#wl').ondblclick=e=>e.stopPropagation();
 
 /* ---------- 悬浮小窗 ---------- */
 $('#pip').onclick=async()=>{
@@ -530,9 +619,10 @@ $('#pip').onclick=async()=>{
 (async()=>{
   const all=await dbAll(),by=k=>all.filter(r=>r.k===k);
   albums=by('a');songs=by('s');galls=by('g');images=by('i');ppt=by('ppt')[0]||null;
-  render();nodeBar();
+  render();nodeBar();helperLoop();
   await testNodes();render();
   if(cfg.owner&&cfg.repo&&cfg.api){await pull();if(songs.some(s=>s.blob&&!s.path)||images.some(s=>s.blob&&!s.path))touch()}
+  for(const a of albums)if(!a.cvBlob&&!a.cvPath)await genCover(a);   // 给没有封面的音乐册补一张
 })();
 </script>
 </body>
