@@ -7,7 +7,7 @@
 <style>
 :root{--b:#0066ff;--bh:#0052cc;--t:#121212;--g:#8590a6;--l:#ebeef5}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--t);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:160px}
+body{margin:0;background:#fff;color:var(--t);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:200px}
 header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 28px;border-bottom:1px solid var(--l);position:sticky;top:0;background:#fff;z-index:5}
 h1{font-size:20px;margin:0 8px 0 0}
 .sp{flex:1}
@@ -35,13 +35,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offs
 #fb button{margin:4px 6px 0 0;padding:4px 12px;font-size:13px}
 #fb[hidden]{display:none}
 #empty{text-align:center;color:var(--g);padding:90px 20px}
-#bar{position:fixed;left:0;right:0;bottom:38px;background:#fff;border-top:1px solid var(--l);padding:10px 28px;display:flex;align-items:center;gap:14px}
+#bar{position:fixed;left:0;right:0;bottom:72px;background:#fff;border-top:1px solid var(--l);padding:10px 28px;display:flex;align-items:center;gap:14px}
 #np{width:190px;min-width:0}
 #np b,#np span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #np span{color:var(--g);font-size:13px}
 #pr{flex:1;accent-color:var(--b)}
 #tm{color:var(--g);font-size:13px;width:92px;text-align:right}
-#nb{position:fixed;left:0;right:0;bottom:0;height:38px;background:#f6f8fb;border-top:1px solid var(--l);padding:0 28px;display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;font-size:12px;color:var(--g)}
+#nb{position:fixed;left:0;right:0;bottom:0;height:72px;background:#f6f8fb;border-top:1px solid var(--l);padding:4px 28px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;color:var(--g)}
+.nrow{display:flex;align-items:center;gap:8px;overflow-x:auto;white-space:nowrap;flex:none;height:30px}
 .nc{background:#fff;color:var(--t);border:1px solid #d3d9e3;padding:2px 10px;font-size:12px;border-radius:12px;flex:none}
 .nc:hover{background:#eef4ff}
 .nc.on{border-color:var(--b);color:var(--b);background:#eef4ff}
@@ -84,7 +85,7 @@ button.red:hover{background:#c81e22}
 #edp .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #edp .row2{display:flex;gap:8px;margin-top:8px}#edp .row2 button{flex:1;padding:6px 8px}
 @media(max-width:700px){#ed{flex-direction:column}#edp{width:auto;max-height:50vh}}
-@media(max-width:700px){#np,#tm{display:none}header{padding:12px 14px}#grid{padding:16px;gap:14px}#bar{padding:8px 14px}#nb{padding:0 14px}}
+@media(max-width:700px){#np,#tm{display:none}header{padding:12px 14px}#grid{padding:16px;gap:14px}#bar{padding:8px 14px}#nb{padding:4px 14px}}
 </style>
 </head>
 <body>
@@ -141,6 +142,7 @@ button.red:hover{background:#c81e22}
         <label>字体<select data-k="font" id="ed-font"></select></label>
         <div class="g2"><label>字号<input type="number" min="12" max="800" data-k="size"></label><label>颜色<input type="color" data-k="color"></label></div>
         <div class="g2"><label>对齐<select data-k="align"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label><label><br><input type="checkbox" data-k="bold"> 加粗</label></div>
+        <div class="g2"><label>字间距 <b data-v="spacing"></b><input type="range" min="-10" max="150" step="1" data-k="spacing"></label><label>行距 <b data-v="lh"></b><input type="range" min="0.8" max="2.5" step="0.05" data-k="lh"></label></div>
         <label><input type="checkbox" data-k="shadow"> 文字阴影</label>
       </div>
       <div class="rc">
@@ -169,11 +171,11 @@ button.red:hover{background:#c81e22}
 <dialog id="hd" style="width:min(560px,94vw)"><h3 style="margin:0 0 8px">使用教程</h3><div class="bd">
 <h4>音乐册</h4><ul><li>顶部选“音乐册” → “新建音乐册”起名字 → 点进去 → “上传音乐”。</li><li>每个音乐册会自动生成一张 AI 封面，里面的歌都用这张封面；不满意可点“换封面”。</li><li>点“播放”或任意歌曲，只会在当前音乐册里循环。歌下面有“编辑”（改歌名/歌手）和“删除”。</li><li><b>空格键只会暂停</b>，不会继续播放；要继续请点“播放”。</li></ul>
 <h4>图库与全屏放映</h4><ul><li>选“图库” → 新建图库 → “上传图片”，可一次选很多张。</li><li>点红色“全屏放映”（或点某张图）进入全屏，只显示图片。↑ ↓ 切换，翻页笔也可以。</li><li>全屏后键盘基本全部失效，只有空格（暂停音乐）、↑ ↓ 和 Esc（打开 WPS）可用，<b>双击鼠标退出</b>。</li><li>全屏时会自动阻止电脑熄屏。</li></ul>
-<h4>绘制背景</h4><ul><li>在“图库”页点“绘制背景”：像 PPT 一样排版，可以改背景（渐变/纯色/上传图片）、加文字和色块，在画面上直接拖动位置。</li><li>文字可选字体，也可以“上传字体”（ttf / otf / woff / woff2）；上传的字体会同步到云端，别的电脑也能用。</li><li>排好后点“保存到图库”，就会生成一张图片放进你选的图库，之后可以全屏放映；也可以“下载图片”。</li></ul>
+<h4>绘制背景</h4><ul><li>在“图库”页点“绘制背景”：像 PPT 一样排版，可以改背景（渐变/纯色/上传图片）、加文字和色块，在画面上直接拖动位置。</li><li>文字可调字号、颜色、字间距、行距；字体可选，也可以“上传字体”（ttf / otf / woff / woff2）；上传的字体会同步到云端，别的电脑也能用。</li><li>排好后点“保存到图库”，就会生成一张图片放进你选的图库，之后可以全屏放映；也可以“下载图片”。</li></ul>
 <h4>会议模式</h4><ul><li>点顶部“会议模式”开启。之后<b>在任何界面（包括 WPS 放映中）按 ` 键</b>（数字 1 左边那个键），都会全屏显示你最近打开的图库的图片。</li><li>全局按键需要用“会议助手.exe”；网页版只在本页有效。开启期间，` 键在其它软件里不能输入。</li></ul>
 <h4>会议助手.exe（Windows）</h4><ul><li>双击“会议助手.exe”即可，网页、WPS 联动、防熄屏都在里面，不用装别的。</li><li>在全屏图片时，<b>单击 Esc</b>：直接打开（切到）WPS；WPS 里正在放映的会优先显示。顶部也有“打开 WPS”按钮。</li><li>在 WPS 里 Esc 照常使用（结束放映等）。要回到全屏图片：开启会议模式后按 <b>`</b>，或用 Alt+Tab 切回。</li><li>WPS 放映时按空格：先暂停音乐（这一下不会翻页），音乐停了之后空格恢复 WPS 原有功能。</li><li>关闭窗口，程序一起退出。</li></ul>
 <h4>文件助手</h4><ul><li>顶部选“文件”，可上传任何文件（最大 60MB），在任何电脑打开网页都能下载。</li><li>把“会议助手.exe”也传到这里，到哪台电脑都能下载。</li></ul>
-<h4>同步与加速</h4><ul><li>上传、改名、删除后约 3 秒会自动同步到 GitHub，别的电脑打开网页就能看到。</li><li>页面最下面显示各加速节点和延迟，默认自动选最快，也可手动点选；“上传通道”显示同步服务是否可用。</li></ul>
+<h4>同步与加速</h4><ul><li>上传、改名、删除后约 3 秒会自动同步到 GitHub，别的电脑打开网页就能看到。</li><li>页面最下面有两行：上面是“加速节点”（下载用，共 13 个），下面是“上传节点”（同步用）。都显示延迟、默认自动选最快、失败自动换下一个，也可手动点选。</li><li>上传节点不够用时，点“＋添加上传节点”粘贴更多已部署好的节点地址；双击自己添加的节点可删除。</li></ul>
 </div><div class="row"><button id="hc">知道了</button></div></dialog>
 
 <script>
@@ -182,7 +184,8 @@ const CONFIG={
   owner:'heyan9',
   repo:'music',
   branch:'main',
-  api:'https://muisc.icemare7.workers.dev'
+  api:'https://muisc.icemare7.workers.dev',
+  apis:[]              // 可选：更多上传节点（也可以直接在页面最下面点“＋添加上传节点”）
 };
 const cfg=CONFIG;
 const $=s=>document.querySelector(s);
@@ -204,33 +207,68 @@ const inG=id=>images.filter(i=>i.gal===id).sort((a,b)=>a.t-b.t);
 const playing=()=>queue[cur];
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);if(ms)toast.h=setTimeout(()=>t.style.display='none',ms)}
 
-/* ---------- 加速节点 + 测速 ---------- */
+/* ---------- 加速节点 + 上传节点 + 测速 ---------- */
+const jsd=h=>(c,p)=>`https://${h}/gh/${c.owner}/${c.repo}@${c.branch}/${p}`;
+const raw=(c,p)=>`https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${p}`;
 const NODES=[
-  ['jsDelivr 主站',(c,p)=>`https://cdn.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`],
-  ['jsDelivr Fastly',(c,p)=>`https://fastly.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`],
-  ['jsDelivr Gcore',(c,p)=>`https://gcore.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`],
-  ['jsDelivr CF',(c,p)=>`https://testingcf.jsdelivr.net/gh/${c.owner}/${c.repo}@${c.branch}/${p}`],
+  ['jsDelivr 主站',jsd('cdn.jsdelivr.net')],
+  ['jsDelivr Fastly',jsd('fastly.jsdelivr.net')],
+  ['jsDelivr Gcore',jsd('gcore.jsdelivr.net')],
+  ['jsDelivr CF',jsd('testingcf.jsdelivr.net')],
+  ['jsDelivr Quantil',jsd('quantil.jsdelivr.net')],
+  ['jsDelivr Origin',jsd('originfastly.jsdelivr.net')],
+  ['jsDelivr B-CDN',jsd('jsdelivr.b-cdn.net')],
+  ['JSDMirror',jsd('cdn.jsdmirror.com')],
+  ['JSDMirror CN',jsd('cdn.jsdmirror.cn')],
   ['Statically',(c,p)=>`https://cdn.statically.io/gh/${c.owner}/${c.repo}/${c.branch}/${p}`],
-  ['GitHub 原站',(c,p)=>`https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/${p}`]
+  ['gh-proxy',(c,p)=>'https://gh-proxy.com/'+raw(c,p)],
+  ['ghfast',(c,p)=>'https://ghfast.top/'+raw(c,p)],
+  ['GitHub 原站',raw]
 ];
-let lat=NODES.map(()=>null),wlat=null,wmsg='',mode=localStorage.nmode||'auto';
+let lat=NODES.map(()=>null),mode=localStorage.nmode||'auto';
 const bestIdx=()=>{let b=-1;lat.forEach((v,i)=>{if(v>=0&&(b<0||v<lat[b]))b=i});return b};
 const sel=()=>mode==='auto'?Math.max(bestIdx(),0):(+mode||0);
 const cls=v=>v<0?'bad':v<300?'ok':v<1000?'mid':'bad';
-const ms=v=>v===null?'…':v<0?'超时':v+'ms';
+const ms=v=>v===null||v===undefined?'…':v<0?'超时':v+'ms';
+/* 上传节点：可以有很多个，自动选最快，失败自动换下一个 */
+const extraApis=()=>{try{return JSON.parse(localStorage.apis||'[]')}catch(e){return[]}};
+const baseApis=()=>[cfg.api,...(cfg.apis||[])].filter(Boolean);
+const APIS=()=>[...new Set([...baseApis(),...extraApis()])];
+const hasApi=()=>APIS().length>0;
+let alat=[],amsg=[],amode=localStorage.amode||'auto';
+const abestIdx=()=>{let b=-1;alat.forEach((v,i)=>{if(v>=0&&(b<0||v<alat[b]))b=i});return b};
+const asel=()=>{const n=APIS().length;return amode==='auto'?Math.max(abestIdx(),0):Math.min(+amode||0,Math.max(n-1,0))};
+const apiHost=u=>{try{return new URL(u).host}catch(e){return u}};
 function nodeBar(){
-  const b=sel();
-  $('#nb').innerHTML='加速节点：'
+  const b=sel(),L=APIS(),ab=asel();
+  $('#nb').innerHTML=
+    '<div class="nrow">加速节点：'
     +`<button class="nc${mode==='auto'?' on':''}" data-n="auto">自动（最快：${esc(NODES[b][0])}）</button>`
     +NODES.map((n,i)=>`<button class="nc${mode!=='auto'&&+mode===i?' on':''}" data-n="${i}">${esc(n[0])}<i class="${lat[i]===null?'':cls(lat[i])}">${ms(lat[i])}</i></button>`).join('')
-    +`<button class="nc" data-n="t">重新测速</button>`
-    +`<span title="${esc(wmsg)}">｜上传通道 <b class="${wlat===null?'':wlat<0?'bad':cls(wlat)}">${wlat===null?'检测中…':wlat<0?'不可用（'+esc(wmsg)+'）':wlat+'ms'}</b></span>`
-    +`<span>｜会议助手 <b class="${helperOn?'ok':''}">${helperOn?'已连接':'未启动'}</b></span>`;
+    +'<button class="nc" data-n="t">重新测速</button></div>'
+    +'<div class="nrow">上传节点：'
+    +(L.length?`<button class="nc${amode==='auto'?' on':''}" data-a="auto">自动（最快：${esc(apiHost(L[ab]))}）</button>`:'<span class="bad">还没有上传节点</span>')
+    +L.map((u,i)=>`<button class="nc${amode!=='auto'&&asel()===i?' on':''}" data-a="${i}" title="${esc(amsg[i]||u)}${i>=baseApis().length?'（双击删除）':''}">${esc(apiHost(u))}<i class="${alat[i]==null?'':cls(alat[i])}">${ms(alat[i])}</i></button>`).join('')
+    +'<button class="nc" data-a="add">＋添加上传节点</button>'
+    +`<span>｜会议助手 <b class="${helperOn?'ok':''}">${helperOn?'已连接':'未启动'}</b></span></div>`;
 }
 $('#nb').onclick=e=>{
-  const b=e.target.closest('[data-n]');if(!b)return;const v=b.dataset.n;
-  if(v==='t')return testNodes();
-  mode=v;localStorage.nmode=v;nodeBar();
+  const n=e.target.closest('[data-n]'),a=e.target.closest('[data-a]');
+  if(n){const v=n.dataset.n;if(v==='t')return testNodes();mode=v;localStorage.nmode=v;nodeBar();return}
+  if(a){
+    const v=a.dataset.a;
+    if(v==='add'){
+      let u=(prompt('粘贴上传节点地址（已部署好的 worker 地址，例如 https://xxx.workers.dev）')||'').trim().replace(/\/+$/,'');
+      if(!/^https?:\/\//.test(u))return;
+      localStorage.apis=JSON.stringify([...new Set([...extraApis(),u])]);testNodes();return;
+    }
+    amode=v;localStorage.amode=v;nodeBar();
+  }
+};
+$('#nb').ondblclick=e=>{
+  const a=e.target.closest('[data-a]');if(!a||isNaN(+a.dataset.a))return;
+  const i=+a.dataset.a,L=APIS();if(i<baseApis().length)return;
+  if(confirm('删除上传节点 '+apiHost(L[i])+' ？')){localStorage.apis=JSON.stringify(extraApis().filter(u=>u!==L[i]));amode='auto';localStorage.amode='auto';testNodes()}
 };
 async function timed(url){
   const t=performance.now(),c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
@@ -238,16 +276,16 @@ async function timed(url){
   catch(e){return{ms:-1}}finally{clearTimeout(to)}
 }
 async function testNodes(){
-  lat=NODES.map(()=>null);wlat=null;nodeBar();
+  const L=APIS();
+  lat=NODES.map(()=>null);alat=L.map(()=>null);amsg=L.map(()=>'');nodeBar();
   const jobs=NODES.map(async([_,f],i)=>{lat[i]=(await timed(f(cfg,'README.md')+'?_='+Date.now())).ms;nodeBar()});
-  jobs.push((async()=>{
-    if(!cfg.api){wlat=-1;wmsg='未配置';return}
-    const x=await timed(cfg.api+'?_='+Date.now());
-    if(x.ms<0){wlat=-1;wmsg='连不上，可能被屏蔽'}
-    else if(!/^ok v3/.test(x.text)){wlat=-1;wmsg='Worker 还是旧版，请粘贴新 worker.js 并 Deploy'}
-    else{wlat=x.ms;wmsg=''}
+  L.forEach((u,i)=>jobs.push((async()=>{
+    const x=await timed(u+'?_='+Date.now());
+    if(x.ms<0){alat[i]=-1;amsg[i]='连不上，可能被屏蔽'}
+    else if(!/^ok v3/.test(x.text)){alat[i]=-1;amsg[i]='不是最新版 worker，请重新粘贴并 Deploy'}
+    else alat[i]=x.ms;
     nodeBar();
-  })());
+  })()));
   await Promise.all(jobs);nodeBar();
 }
 
@@ -500,15 +538,24 @@ if('mediaSession' in navigator){
 /* ---------- 同步（经 Worker 代传；改动后自动同步） ---------- */
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
 const utf8=s=>btoa(unescape(encodeURIComponent(s)));
-const netErr=()=>new Error('连不上 Worker（Failed to fetch）。请看页面最下面“上传通道”状态：显示不可用说明当前网络访问不了 workers.dev，可换网络或给 Worker 绑定自己的域名');
+const netErr=()=>new Error('所有上传节点都连不上。请看页面最下面“上传节点”的状态；可点“＋添加上传节点”加更多节点，或换网络');
+async function apiFetch(build){          // 自动模式：按速度依次尝试所有节点；手动模式：只用选中的
+  const L=APIS();if(!L.length)throw new Error('没有上传节点，请先添加');
+  const idx=L.map((_,i)=>i);
+  const order=amode==='auto'?idx.sort((x,y)=>(alat[x]>=0?alat[x]:1e9)-(alat[y]>=0?alat[y]:1e9)):[asel()];
+  for(const i of order){
+    try{const r=await build(L[i]);if(r.status<500||order.length===1)return r}catch(e){}
+  }
+  throw netErr();
+}
 const send=async(path,content,message)=>{
-  let r;try{r=await fetch(cfg.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,content,message})})}catch(e){throw netErr()}
+  const r=await apiFetch(u=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,content,message})}));
   if(!r.ok)throw new Error('上传失败（'+r.status+'）：'+(await r.text()).slice(0,120));
 };
 const norm=r=>Array.isArray(r)?{albums:[],songs:r,galleries:[],images:[],files:[],fonts:[],show:{}}:{albums:r.albums||[],songs:r.songs||[],galleries:r.galleries||[],images:r.images||[],files:r.files||[],fonts:r.fonts||[],show:r.show||{}};
 async function readRemote(fresh){
   if(fresh){
-    let r;try{r=await fetch(cfg.api+'?path=library.json')}catch(e){throw netErr()}
+    const r=await apiFetch(u=>fetch(u+'?path=library.json'));
     if(r.status===404)return norm([]);
     if(!r.ok)throw new Error('读取云端失败（'+r.status+'）');
     const t=await r.text();
@@ -531,9 +578,9 @@ async function pull(){
   if(add)render();
 }
 let syncing=false,again=false,st;
-function touch(){if(!cfg.api)return;clearTimeout(st);st=setTimeout(()=>syncNow(true),2500)}
+function touch(){if(!hasApi())return;clearTimeout(st);st=setTimeout(()=>syncNow(true),2500)}
 async function syncNow(auto){
-  if(!cfg.owner||!cfg.repo||!cfg.api){if(!auto)toast('还没配置：请先填写文件顶部的 CONFIG',5000);return}
+  if(!cfg.owner||!cfg.repo||!hasApi()){if(!auto)toast('还没配置：请先填写文件顶部的 CONFIG',5000);return}
   if(syncing){again=true;return}
   syncing=true;
   try{
@@ -598,11 +645,12 @@ function fillFonts(){
     +fonts.filter(f=>fontReady.has(f.id)).map(f=>`<option value="F_${f.id}">★ ${esc(f.name)}</option>`).join('');
   if(cur)el.value=cur;
 }
-function lineH(it){return it.size*1.3}
+const lineH=it=>it.size*(it.lh||1.3);
+function lineW(ctx,l,sp){let w=0;for(const ch of l)w+=ctx.measureText(ch).width+sp;return Math.max(0,w-sp)}
 function bounds(ctx,it){
   if(it.type==='rect')return{x:it.x,y:it.y,w:it.w,h:it.h};
   ctx.font=`${it.bold?'bold ':''}${it.size}px "${it.font}",sans-serif`;
-  const ls=it.text.split('\n'),w=Math.max(20,...ls.map(l=>ctx.measureText(l).width));
+  const ls=it.text.split('\n'),w=Math.max(20,...ls.map(l=>lineW(ctx,l,it.spacing||0)));
   const x=it.align==='center'?it.x-w/2:it.align==='right'?it.x-w:it.x;
   return{x,y:it.y,w,h:Math.max(1,ls.length)*lineH(it)};
 }
@@ -623,9 +671,13 @@ function drawDesign(ctx,d,guides){
     if(it.type==='rect'){ctx.globalAlpha=it.alpha;ctx.fillStyle=it.color;ctx.fillRect(it.x,it.y,it.w,it.h)}
     else{
       ctx.font=`${it.bold?'bold ':''}${it.size}px "${it.font}",sans-serif`;ctx.fillStyle=it.color;
-      ctx.textBaseline='top';ctx.textAlign=it.align;
+      ctx.textBaseline='top';ctx.textAlign='left';
       if(it.shadow){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=it.size*.15;ctx.shadowOffsetY=it.size*.04}
-      it.text.split('\n').forEach((l,i)=>ctx.fillText(l,it.x,it.y+i*lineH(it)));
+      const sp=it.spacing||0;
+      it.text.split('\n').forEach((l,i)=>{
+        const W=lineW(ctx,l,sp);let x=it.align==='center'?it.x-W/2:it.align==='right'?it.x-W:it.x;
+        for(const ch of l){ctx.fillText(ch,x,it.y+i*lineH(it));x+=ctx.measureText(ch).width+sp}
+      });
     }
     ctx.restore();
   });
@@ -649,12 +701,14 @@ function syncPanel(){
     const v=it[el.dataset.k];if(v===undefined)return;
     if(el.type==='checkbox')el.checked=!!v;else el.value=v;
   });
+  showVals();
 }
+const showVals=()=>{const it=D&&D.items[D.sel];document.querySelectorAll('#edp [data-v]').forEach(b=>b.textContent=it&&it[b.dataset.v]!==undefined?it[b.dataset.v]:'')};
 function syncBg(){$('#edp').querySelectorAll('[data-s="bg"]').forEach(el=>el.value=D.bg[el.dataset.k])}
 function openEd(){
   D={w:1920,h:1080,sel:-1,bg:{type:'grad',c1:'#0a5cff',c2:'#06255e',ang:135,dim:0.3,img:null},items:[
-    {type:'text',text:'会议主题',x:960,y:400,size:140,color:'#ffffff',font:'Microsoft YaHei',bold:true,align:'center',shadow:true},
-    {type:'text',text:'副标题 · 时间 · 单位',x:960,y:620,size:56,color:'#d6e4ff',font:'Microsoft YaHei',bold:false,align:'center',shadow:false}]};
+    {type:'text',text:'会议主题',x:960,y:400,size:140,color:'#ffffff',font:'Microsoft YaHei',bold:true,align:'center',shadow:true,spacing:6,lh:1.3},
+    {type:'text',text:'副标题 · 时间 · 单位',x:960,y:620,size:56,color:'#d6e4ff',font:'Microsoft YaHei',bold:false,align:'center',shadow:false,spacing:4,lh:1.3}]};
   $('#ed-ratio').value='16:9';$('#ed-name').value='';
   const gid=vw.g||lastGal||(galls[0]&&galls[0].id);
   $('#ed-gal').innerHTML=galls.map(g=>`<option value="${g.id}"${g.id===gid?' selected':''}>${esc(g.name)}</option>`).join('')||'<option value="">（请先新建一个图库）</option>';
@@ -667,9 +721,9 @@ $('#edp').addEventListener('input',e=>{
   const el=e.target,k=el.dataset.k;if(!k||!D)return;
   const v=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?+el.value:el.value;
   if(el.dataset.s==='bg')D.bg[k]=v;else{const it=D.items[D.sel];if(it)it[k]=v}
-  redraw();
+  showVals();redraw();
 });
-$('#ed-at').onclick=()=>{D.items.push({type:'text',text:'新文字',x:D.w/2,y:D.h/2,size:90,color:'#ffffff',font:'Microsoft YaHei',bold:false,align:'center',shadow:false});D.sel=D.items.length-1;syncPanel();redraw()};
+$('#ed-at').onclick=()=>{D.items.push({type:'text',text:'新文字',x:D.w/2,y:D.h/2,size:90,color:'#ffffff',font:'Microsoft YaHei',bold:false,align:'center',shadow:false,spacing:0,lh:1.3});D.sel=D.items.length-1;syncPanel();redraw()};
 $('#ed-ar').onclick=()=>{D.items.push({type:'rect',x:D.w*.2,y:D.h*.75,w:D.w*.6,h:8,color:'#ffffff',alpha:0.8});D.sel=D.items.length-1;syncPanel();redraw()};
 $('#ed-del').onclick=()=>{if(D.sel>=0){D.items.splice(D.sel,1);D.sel=-1;syncPanel();redraw()}};
 $('#ed-up').onclick=()=>{const i=D.sel;if(i>=0&&i<D.items.length-1){[D.items[i],D.items[i+1]]=[D.items[i+1],D.items[i]];D.sel=i+1;redraw()}};
@@ -858,7 +912,7 @@ $('#pip').onclick=async()=>{
   fonts.forEach(regFont);
   render();nodeBar();helperLoop();
   await testNodes();render();
-  if(cfg.owner&&cfg.repo&&cfg.api){await pull();if(songs.some(s=>s.blob&&!s.path)||images.some(s=>s.blob&&!s.path)||docs.some(s=>s.blob&&!s.path))touch()}
+  if(cfg.owner&&cfg.repo&&hasApi()){await pull();if(songs.some(s=>s.blob&&!s.path)||images.some(s=>s.blob&&!s.path)||docs.some(s=>s.blob&&!s.path))touch()}
   for(const a of albums)if(!a.cvBlob&&!a.cvPath)await genCover(a);   // 给没有封面的音乐册补一张
 })();
 </script>
