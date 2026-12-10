@@ -3,7 +3,7 @@
   {
    "id": "amxd0mph3q57",
    "k": "a",
-   "name": "一般中场",
+   "name": "20261208中层干部会",
    "t": 1796632546935,
    "cvPath": "show/cov_amxd0mph3q57_mxfr9aq5.jpg"
   }
@@ -61,16 +61,54 @@
    "ext": "png",
    "path": "show/imxfv87a4cba.png",
    "t": 1796804870620
+  },
+  {
+   "id": "imxfwr2m75ry",
+   "k": "i",
+   "gal": "gmxe5deb36i1",
+   "name": "设计 2026-12-9-17-10-30",
+   "ext": "png",
+   "path": "show/imxfwr2m75ry.png",
+   "t": 1796807430655
+  },
+  {
+   "id": "imxfwr6radmx",
+   "k": "i",
+   "gal": "gmxe5deb36i1",
+   "name": "设计 2026-12-9-17-10-36",
+   "ext": "png",
+   "path": "show/imxfwr6radmx.png",
+   "t": 1796807436022
   }
  ],
  "files": [],
- "show": {
-  "ppt": {
-   "id": "ppt",
-   "k": "ppt",
-   "name": "会标.pptx",
-   "ext": "pptx",
-   "path": "show/ppt.pptx"
+ "fonts": [
+  {
+   "id": "tmxfwoof8nzm",
+   "k": "t",
+   "name": "方正大标宋简体",
+   "ext": "ttf",
+   "size": 4004616,
+   "path": "show/tmxfwoof8nzm.ttf",
+   "t": 1796807318948
+  },
+  {
+   "id": "tmxfwos4z8j9",
+   "k": "t",
+   "name": "方正仿宋_GBK",
+   "ext": "ttf",
+   "size": 12434444,
+   "path": "show/tmxfwos4z8j9.ttf",
+   "t": 1796807323763
+  },
+  {
+   "id": "tmxfwow2kop2",
+   "k": "t",
+   "name": "楷体_GB2312",
+   "ext": "ttf",
+   "size": 4135804,
+   "path": "show/tmxfwow2kop2.ttf",
+   "t": 1796807328860
   }
- }
+ ]
 }
