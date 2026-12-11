@@ -81,7 +81,17 @@
    "t": 1796807436022
   }
  ],
- "files": [],
+ "files": [
+  {
+   "id": "fmxi9r5ukkuu",
+   "k": "f",
+   "name": "会议助手.exe",
+   "ext": "exe",
+   "size": 80896,
+   "path": "show/fmxi9r5ukkuu.exe",
+   "t": 1796950202204
+  }
+ ],
  "fonts": [
   {
    "id": "tmxfwoof8nzm",
